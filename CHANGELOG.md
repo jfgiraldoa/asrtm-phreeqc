@@ -6,6 +6,9 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- CI: `e2e` job (conda: fenics-dolfinx 0.11, phreeqcrm; `adaptdg` from GitHub) that runs the full test suite, so the 2D, 1D and MoMaS
+  end-to-end tests run, and smoke-runs the Engesgaard and cation-exchange examples; the Case 4 end-to-end tests stay skipped
+  (benchmark inputs not redistributed).
 - User layer: `examples/` with five examples (`engesgaard_1d`, `cation_exchange_1d`, `front2d_calcite_dolomite`,
   `case4_porosity`, `momas2d`), each with README, `run.sh` and a `run.py` runner that calls the glue
   (`run_reactive_transport`, `run_reactive_transport_1d`, `run_reactive_transport_momas`, `run_reactive_transport_case4`);

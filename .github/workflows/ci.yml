@@ -32,3 +32,36 @@ jobs:
       - run: pip install -e .
       - run: ruff check .
       - run: python -m pytest -q
+
+  e2e:
+    # End-to-end: DOLFINx + PHREEQC (phreeqcrm) + adaptdg from GitHub. The Case 4 end-to-end tests stay skipped
+    # (they need ASRTM_CASE4_DATA, benchmark inputs that are not redistributed).
+    runs-on: ubuntu-latest
+    env:
+      # MPICH/libfabric on GitHub runners can abort silently in the first MUMPS solve; TCP provider and single-thread BLAS avoid it.
+      FI_PROVIDER: tcp
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      ASRTM_PHREEQC_DATABASE: ${{ github.workspace }}/data/database/phreeqc.dat
+      ASRTM_MOMAS_SPEC: ${{ github.workspace }}/examples/momas2d/spec.json
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          channels: conda-forge
+          channel-priority: strict
+          python-version: "3.12"
+          activate-environment: e2e
+      - run: conda install -y fenics-dolfinx=0.11 phreeqcrm pytest h5py matplotlib
+      - run: pip install "git+https://github.com/jfgiraldoa/adaptdg.git"
+      - run: pip install -e .[dev]
+      - run: python -X faulthandler -m pytest -v -rs
+      - name: Smoke-run two examples
+        env:
+          PY: python
+        run: |
+          bash examples/engesgaard_1d/run.sh
+          bash examples/cation_exchange_1d/run.sh 100 100
