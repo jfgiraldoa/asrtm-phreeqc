@@ -53,7 +53,7 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   (`UniformSettingsMomas`, `coupled_momas.run_coupled` with the Darcy mesh and square groups of `run_momas2d.py`).
   `RunResult.raw` is the source dict `{geometry, saved, stats}`. Backends implement `run_momas` (`TransportBackendMomas`).
   Equality: bitwise, see adaptdg DESIGN.md piece 8 (5 cases, 0 differences). MoMaS is compared with published maps only; no
-  PHAST/MIN3P data or comparison code is included.
+  reference data or comparison code from other codes is included.
 - Case 4 family (`coupling_case4`): entry point `run_reactive_transport_case4(settings, engine=None, backend="adaptdg")`. Option (b)
   of adaptdg DESIGN.md piece 9: a THIN STEP LOOP in the glue (`run_step_loop`) that reproduces only the numerical loop of
   `methods/case4dev/run_case4_dg.py::main` (dt rule via `next_dt`, output-time shortening, `advance_case4_step`, the per-step
