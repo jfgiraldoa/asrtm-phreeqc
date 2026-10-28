@@ -2,8 +2,32 @@
 
 ## Dependency rule
 Applications depend on this library (apps -> asrtm_dg), never the reverse.
-It must not import adaptdg, dolfinx or any app. PhreeqcRM is imported lazily so
-the package imports without it.
+asrtm-dg may import `adaptdg` ONLY lazily, inside functions of
+`backends/adaptdg_backend.py` (optional dependency); `adaptdg` never imports asrtm-dg.
+asrtm-dg must not import dolfinx or any app. PhreeqcRM is imported lazily so
+the package imports without it, and `import asrtm_dg` needs neither adaptdg, dolfinx nor phreeqcrm.
+
+## Coupling glue and transport backends
+Goal: asrtm-dg is the ASRTM-PHREEQC engine; one call (`run_reactive_transport(settings, engine,
+backend="adaptdg")`) runs a full simulation and the transport code is interchangeable.
+- `coupling.ChemistryHooks`: neutral callbacks (`components`, `snapshot()`, `react(inputs,
+  time_step)`, `boundary`, optional `seed_fields`, `solid_inventory`, `model_floor`).
+  `chemistry_hooks_from_engine` builds them from an asrtm-dg engine exactly as the original
+  driver touches the engine (no unit conversion at `react`: mol/L water in and out).
+- `coupling.RunSettings` / `AdaptivitySettings`: neutral mirror of adaptdg's `LoopSettings2D`
+  plus the run options (steps to run, restart, snapshots, persistent-mesh policy, DG1 history).
+- `coupling.TransportBackend`: Protocol with one method, `run(hooks, settings) -> RunResult`.
+  The backend OWNS its time loop and mesh adaptation and calls the hooks. `RunResult.raw` is the
+  backend result passed through; `n_steps`, `final_time` are the common summary.
+- Registry: `register_backend(name, factory)` / `get_backend(name)`. `backends.adaptdg_backend`
+  registers "adaptdg" on import without importing adaptdg; a missing adaptdg raises an
+  ImportError naming the optional extra.
+- Why the backend owns the loop: the chemistry-aware marking needs the chemistry cell size, and
+  the transport-to-chemistry transfer happens inside each step, so a plain "transport, then
+  react" split would change the numerics. Equality with the original driver (bitwise,
+  `np.array_equal`) is the acceptance test of the default backend.
+- Extending to other cases (1D, MoMaS, Case 4) means new hooks builders (and settings types if
+  the loop signature differs) behind the same protocol.
 
 ## Key interface rule: water volume, not porosity
 Chemistry receives the WATER VOLUME per cell (`theta * V`, m3 of water), never

@@ -13,6 +13,18 @@ from asrtm_dg.engine import (
     ReactorPool,
     call_quietly_unless_failed,
 )
+from asrtm_dg.coupling import (
+    AdaptivitySettings,
+    ChemistryHooks,
+    RunResult,
+    RunSettings,
+    TransportBackend,
+    available_backends,
+    chemistry_hooks_from_engine,
+    get_backend,
+    register_backend,
+    run_reactive_transport,
+)
 from asrtm_dg.mask import activity_mask
 from asrtm_dg.geometry import (
     MINERAL_MOLAR_VOLUMES_M3_MOL,
@@ -36,6 +48,16 @@ from asrtm_dg.units import (
 __version__ = "0.0.1"
 
 __all__ = [
+    "AdaptivitySettings",
+    "ChemistryHooks",
+    "RunResult",
+    "RunSettings",
+    "TransportBackend",
+    "available_backends",
+    "chemistry_hooks_from_engine",
+    "get_backend",
+    "register_backend",
+    "run_reactive_transport",
     "Case4Chemistry",
     "CationExchangePhreeqcRM",
     "EasyModel",

@@ -16,6 +16,11 @@ dependencies = ["numpy", "scipy"]
 # PhreeqcRM is NOT pip-installable: it comes from conda-forge (phreeqcrm).
 # This extra only documents the requirement.
 phreeqc = []
+# The default transport backend needs the separate `adaptdg` package (plus dolfinx from
+# conda-forge). A direct URL dependency cannot go on PyPI, so this extra is empty and only
+# documents the requirement; until adaptdg is published install it with
+#   pip install "git+https://github.com/jfgiraldoa/adaptdg.git"
+adaptdg = []
 dev = ["pytest", "ruff", "build", "twine"]
 
 [tool.setuptools.packages.find]

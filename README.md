@@ -17,11 +17,23 @@ chemistry layer used by ASRTM (adaptive stabilised reactive transport), and it i
 that other applications, such as Richards flow in variably saturated soils or fractured media,
 can reuse it unchanged.
 
+## Final goal: the ASRTM-PHREEQC engine as a package
+
+`asrtm-dg` is becoming the ASRTM-PHREEQC engine: one call runs a full reactive-transport
+simulation, and the transport code is an interchangeable **backend**. The glue
+(`asrtm_dg.coupling`) defines neutral `ChemistryHooks` (snapshot, react, boundary, ...) and
+`RunSettings`, and a `TransportBackend` protocol (`run(hooks, settings) -> RunResult`). The
+backend owns its time loop and mesh adaptation and calls the chemistry hooks; another transport
+code plugs in with `register_backend(name, factory)`. The default backend `adaptdg` (separate
+package, optional) reproduces the original 2D calcite-dolomite driver bitwise. First scope: that
+2D case.
+
 ## Dependency rule
 
-Applications (ASRTM reactive transport, fractures, Richards, …) depend on this library and on
-`adaptdg` (the separate adaptive-transport package). This library must **not** import
-`adaptdg` or any application package.
+Applications depend on this library. `adaptdg` (adaptive transport) is an **optional**
+dependency of `asrtm-dg`, imported lazily and only inside `backends/adaptdg_backend.py`;
+`adaptdg` never imports `asrtm-dg`. `import asrtm_dg` needs neither adaptdg, dolfinx nor
+phreeqcrm.
 
 ## Install
 
@@ -39,6 +51,20 @@ release, install from the repository:
 
 ```bash
 pip install "git+https://github.com/jfgiraldoa/asrtm-dg.git"
+```
+
+## Usage: one call, default backend adaptdg
+
+Needs `adaptdg` (until it is published: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git"`),
+dolfinx and phreeqcrm (conda-forge).
+
+```python
+from asrtm_dg import AdaptivitySettings, EquilibriumCalciteDolomite2DPhreeqcRM, RunSettings, run_reactive_transport
+
+engine = EquilibriumCalciteDolomite2DPhreeqcRM(shape=(24, 24), database="phreeqc.dat")
+adap = AdaptivitySettings(0.3, 0.5, 0.24, 0.35, (5, 5), 2)
+settings = RunSettings(lower=(0, 0), upper=(0.5, 0.5), chemistry_cells=(24, 24), time_step=1500.0, steps=12, diffusion=7.07107e-10, velocity=(1e-5, -1e-5), degree=1, adaptivity=adap, time_scheme="bdf2")
+result = run_reactive_transport(settings, engine, backend="adaptdg")  # result.raw = adaptdg AdaptiveRun2D
 ```
 
 ## Planned API (sketch)

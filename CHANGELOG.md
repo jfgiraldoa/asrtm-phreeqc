@@ -6,6 +6,12 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- `coupling` glue: `ChemistryHooks`, `RunSettings`, `AdaptivitySettings`, `RunResult`, the
+  `TransportBackend` protocol, a backend registry (`register_backend`/`get_backend`),
+  `chemistry_hooks_from_engine` and `run_reactive_transport(settings, engine, backend="adaptdg")`.
+- `backends.adaptdg_backend`: default backend on top of `adaptdg.loop.run_adaptive_loop_2d`
+  (adaptdg is an optional dependency imported lazily); results are bitwise-equal to the original
+  2D calcite-dolomite driver of ASRTM-PHREEQC.
 - PhreeqcRM engines (Engesgaard, cation exchange, 2D equilibrium, MoMaS Easy, Case 4) in
   `asrtm_dg.engines`, re-exported by `asrtm_dg.engine`, plus `native_output`, copied from
   ASRTM-PHREEQC (asrtm-phreeqc-public @ a152b91) with tests; bitwise-equal to the source.
