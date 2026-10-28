@@ -14,8 +14,6 @@ def test_stubs_raise():
     with pytest.raises(NotImplementedError):
         ap.ReactorPool(2)
     with pytest.raises(NotImplementedError):
-        ap.mol_kgw_to_mol_m3(a)
-    with pytest.raises(NotImplementedError):
         ap.activity_mask(a, a, a)
     with pytest.raises(NotImplementedError):
         ap.average_to_chemistry_cells(a, a, np.zeros(2, int), 1)

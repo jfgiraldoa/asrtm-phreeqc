@@ -5,20 +5,42 @@ Knows nothing about meshes or dolfinx. PhreeqcRM is imported lazily.
 
 from asrtm_dg.engine import ReactorPool
 from asrtm_dg.mask import activity_mask
-from asrtm_dg.state import ChemistrySnapshot, ReactionResult
+from asrtm_dg.geometry import (
+    MINERAL_MOLAR_VOLUMES_M3_MOL,
+    PorosityUpdate,
+    ReactorVolumeBasis,
+    evolve_porosity,
+)
+from asrtm_dg.state import (
+    ChemistrySnapshot,
+    EasySnapshot,
+    EquilibriumChemistry2DSnapshot,
+    ExchangeChemistrySnapshot,
+    ReactionResult,
+)
 from asrtm_dg.transfer import average_to_chemistry_cells, scatter_to_transport_cells
-from asrtm_dg.units import mol_kgw_to_mol_m3, mol_m3_to_mol_kgw
+from asrtm_dg.units import (
+    mineral_moles_per_kgw_to_bulk_mol_m3,
+    mineral_moles_per_kgw_to_bulk_mol_m3_2d,
+)
 
 __version__ = "0.0.1"
 
 __all__ = [
+    "MINERAL_MOLAR_VOLUMES_M3_MOL",
     "ChemistrySnapshot",
+    "EasySnapshot",
+    "EquilibriumChemistry2DSnapshot",
+    "ExchangeChemistrySnapshot",
+    "PorosityUpdate",
     "ReactionResult",
     "ReactorPool",
+    "ReactorVolumeBasis",
     "__version__",
     "activity_mask",
     "average_to_chemistry_cells",
-    "mol_kgw_to_mol_m3",
-    "mol_m3_to_mol_kgw",
+    "evolve_porosity",
+    "mineral_moles_per_kgw_to_bulk_mol_m3",
+    "mineral_moles_per_kgw_to_bulk_mol_m3_2d",
     "scatter_to_transport_cells",
 ]
