@@ -26,7 +26,23 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   the transport-to-chemistry transfer happens inside each step, so a plain "transport, then
   react" split would change the numerics. Equality with the original driver (bitwise,
   `np.array_equal`) is the acceptance test of the default backend.
-- Extending to other cases (1D, MoMaS, Case 4) means new hooks builders (and settings types if
+- 1D family (`coupling_1d`): separate entry point `run_reactive_transport_1d(settings, engine,
+  backend="adaptdg")` (not an overload of `run_reactive_transport`: different settings type, hooks and
+  result, and a backend may support one family only). `RunSettings1D` / `AdaptivitySettings1D` mirror
+  `Adap1DRun` / `Adap1DSettings`; `ChemistryHooks1D` has `components`, `snapshot()`, `react(inputs, time_step)`,
+  `boundary`. `chemistry_hooks_1d_from_engine` reproduces the source drivers: `engine.snapshot`,
+  `engine.react(inputs, time_step=...)` in mol/L water (no conversion), `engine.boundary[c]`, components
+  `TRANSPORTED_COMPONENTS` (Engesgaard) or `EXCHANGE_COMPONENTS` (exchange). The Engesgaard uniform case is
+  `AdaptivitySettings1D.uniform(N)` (= `initial_cells=N, first_step_solves=1, step_solves=1, coarsen_tol=-1,
+  positivity="mixing"`). Backends implement `run_1d(hooks, settings)` (`TransportBackend1D`); the adaptdg one
+  imports `adaptdg.loop_1d` lazily. `RunResult.extra`: `cells`, `last_chemistry`, `chemistry_centres`, `edges`.
+  Equality (throwaway script outside the repo, fenicsx python): source driver code vs the glue, `np.array_equal` on
+  every recorded array (final x, edges, Cl/K/Ca/Na, mean cells, per-step cells, solved meshes, transported,
+  transported on the chemistry grid, reacted, every operator solve incl. indicators, every marking, chemistry
+  inputs/outputs, final snapshot): Engesgaard uniform 40 steps (2623 arrays), seeded variation N=87, dt=658.9 (1648),
+  exchange Pe=100 100 cells 900 steps (161399), Pe=1e4 1000 cells 900 steps (162522), seeded variation 70 cells
+  dt=0.4997 300 steps (51215): 0 differences.
+- Extending to other cases (MoMaS, Case 4) means new hooks builders (and settings types if
   the loop signature differs) behind the same protocol.
 
 ## Key interface rule: water volume, not porosity

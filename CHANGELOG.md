@@ -6,6 +6,11 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- 1D glue (`coupling_1d`): `RunSettings1D`, `AdaptivitySettings1D` (mirror of `adaptdg.loop_1d.Adap1DSettings`,
+  `.uniform(cells)` for adaptivity off), `ChemistryHooks1D`, `chemistry_hooks_1d_from_engine` (Engesgaard, cation
+  exchange), `TransportBackend1D` and `run_reactive_transport_1d(settings, engine, backend="adaptdg")`; the adaptdg
+  backend gains `run_1d` on top of `adaptdg.loop_1d.Adap1DRun` (lazy import, no dolfinx). The 2D API is unchanged.
+  Bitwise equal to the source drivers `run_engesgaard_rm_uniform.py` and `run_adap_exchange.py`.
 - `coupling` glue: `ChemistryHooks`, `RunSettings`, `AdaptivitySettings`, `RunResult`, the
   `TransportBackend` protocol, a backend registry (`register_backend`/`get_backend`),
   `chemistry_hooks_from_engine` and `run_reactive_transport(settings, engine, backend="adaptdg")`.

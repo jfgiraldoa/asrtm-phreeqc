@@ -25,8 +25,8 @@ simulation, and the transport code is an interchangeable **backend**. The glue
 `RunSettings`, and a `TransportBackend` protocol (`run(hooks, settings) -> RunResult`). The
 backend owns its time loop and mesh adaptation and calls the chemistry hooks; another transport
 code plugs in with `register_backend(name, factory)`. The default backend `adaptdg` (separate
-package, optional) reproduces the original 2D calcite-dolomite driver bitwise. First scope: that
-2D case.
+package, optional) reproduces the original drivers bitwise. Two families so far: the 2D
+calcite-dolomite case and the two 1D cases (Engesgaard and cation exchange).
 
 ## Dependency rule
 
@@ -65,6 +65,29 @@ engine = EquilibriumCalciteDolomite2DPhreeqcRM(shape=(24, 24), database="phreeqc
 adap = AdaptivitySettings(0.3, 0.5, 0.24, 0.35, (5, 5), 2)
 settings = RunSettings(lower=(0, 0), upper=(0.5, 0.5), chemistry_cells=(24, 24), time_step=1500.0, steps=12, diffusion=7.07107e-10, velocity=(1e-5, -1e-5), degree=1, adaptivity=adap, time_scheme="bdf2")
 result = run_reactive_transport(settings, engine, backend="adaptdg")  # result.raw = adaptdg AdaptiveRun2D
+```
+
+### 1D family (Engesgaard, cation exchange)
+
+Needs only `adaptdg` (numpy/scipy, no dolfinx) and phreeqcrm. Separate entry point
+`run_reactive_transport_1d` (the 2D API is unchanged):
+
+```python
+from asrtm_dg import (AdaptivitySettings1D, CationExchangePhreeqcRM, EngesgaardPhreeqcRM,
+                      RunSettings1D, run_reactive_transport_1d)
+
+# Cation exchange, adaptive (Pe = 100, 100 chemistry cells)
+engine = CationExchangePhreeqcRM(cells=100, database="phreeqc.dat")
+settings = RunSettings1D(lower=0.0, upper=0.08, chemistry_cells=100, time_step=0.543216, steps=900,
+                         diffusion=1e-7, velocity=1.25e-4, adaptivity=AdaptivitySettings1D())
+result = run_reactive_transport_1d(settings, engine)   # result.extra["last_chemistry"].molalities
+
+# Engesgaard, uniform residual-minimisation mesh (adaptivity off)
+engine = EngesgaardPhreeqcRM(cells=100, database="phreeqc.dat")
+settings = RunSettings1D(lower=0.0, upper=0.5, chemistry_cells=100, time_step=533.0, steps=40,
+                         diffusion=6.28125e-8, velocity=9.380863039399625e-6,
+                         adaptivity=AdaptivitySettings1D.uniform(100))
+result = run_reactive_transport_1d(settings, engine)
 ```
 
 ## Planned API (sketch)

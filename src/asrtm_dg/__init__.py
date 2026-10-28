@@ -25,6 +25,14 @@ from asrtm_dg.coupling import (
     register_backend,
     run_reactive_transport,
 )
+from asrtm_dg.coupling_1d import (
+    AdaptivitySettings1D,
+    ChemistryHooks1D,
+    RunSettings1D,
+    TransportBackend1D,
+    chemistry_hooks_1d_from_engine,
+    run_reactive_transport_1d,
+)
 from asrtm_dg.mask import activity_mask
 from asrtm_dg.geometry import (
     MINERAL_MOLAR_VOLUMES_M3_MOL,
@@ -48,6 +56,12 @@ from asrtm_dg.units import (
 __version__ = "0.0.1"
 
 __all__ = [
+    "AdaptivitySettings1D",
+    "ChemistryHooks1D",
+    "RunSettings1D",
+    "TransportBackend1D",
+    "chemistry_hooks_1d_from_engine",
+    "run_reactive_transport_1d",
     "AdaptivitySettings",
     "ChemistryHooks",
     "RunResult",
