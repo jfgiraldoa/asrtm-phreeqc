@@ -1,7 +1,7 @@
 # ASRTM-PHREEQC
 
 Adaptive stabilised reactive transport in porous media, coupling FEniCSx (transport) and PHREEQC (geochemistry).
-This repository (`asrtm-dg`, import name `asrtm_dg`) holds the ASRTM-PHREEQC geochemistry layer, the coupling and the
+This repository (`asrtm-phreeqc`; Python package `asrtm-dg`, import name `asrtm_dg`) holds the ASRTM-PHREEQC geochemistry layer, the coupling and the
 input decks and short run scripts for the examples of the accompanying paper; the adaptive DG transport is provided by
 the separate package [`adaptdg`](https://github.com/jfgiraldoa/adaptdg), used as a pluggable backend.
 

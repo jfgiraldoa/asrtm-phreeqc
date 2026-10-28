@@ -41,7 +41,7 @@ pip install asrtm-dg
 release, install from the repository:
 
 ```bash
-pip install "git+https://github.com/jfgiraldoa/asrtm-dg.git"
+pip install "git+https://github.com/jfgiraldoa/asrtm-phreeqc.git"
 ```
 
 ## Usage: one call, default backend adaptdg
