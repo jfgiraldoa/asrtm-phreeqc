@@ -1,0 +1,40 @@
+[case]
+name = "front2d_adap_r78_core_halo_persistent_chem200"
+
+[mesh]
+dimension = 2
+cells = [200, 200]
+lower = [0.0, 0.0]
+upper = [0.5, 0.5]
+
+[time]
+step = 16.826875
+steps = 1920
+scheme = "bdf2"
+
+[transport]
+method = "residual_minimization"
+degree = 1
+diffusion = 7.07107e-10
+velocity = [1.0e-5, -1.0e-5]
+left_inlet_y_min = 0.4
+top_inlet_x_max = 0.1
+negative_concentration_policy = "legacy_clip"
+
+[chemistry]
+database = "../../data/database/phreeqc.dat"
+cells = [200, 200]
+threads = 1
+representation = "DG0_cell_average"
+transport_to_chemistry = "conservative_cell_average"
+chemistry_to_transport = "conservative_cell_average"
+
+[adaptivity]
+enabled = true
+theta = 0.3
+epsilon_chem = 0.5
+eligibility_factor = 0.24
+# Two solves on scheduled rebuilds; the persistent policy uses one otherwise.
+maximum_refinements = 2
+initial_cells_2d = [5, 5]
+tie_tolerance = 0.35

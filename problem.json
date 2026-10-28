@@ -1,0 +1,34 @@
+{
+  "_description": "General template of the PROBLEM definition. Defaults describe one runnable case: 1D cation-exchange column, Pe = 1e4 (examples/cation_exchange_1d). Read by run_from_json.py only; the library code does not read it.",
+  "_how_to_read": "Each entry: default, unit, source (repo-relative file where the default is defined), description, optional note. A note 'documented only' means run_from_json.py does not read the entry. null = not defined in this repository.",
+  "geometry": {
+    "dimension": {"default": 1, "unit": "-", "source": "examples/cation_exchange_1d/run.py", "description": "Spatial dimension (the runner supports 1 only)", "note": "documented only"},
+    "domain_lower": {"default": 0.0, "unit": "m", "source": "examples/cation_exchange_1d/run.py", "description": "Left end of the column", "note": "used by run_from_json.py"},
+    "domain_upper": {"default": 0.08, "unit": "m", "source": "examples/cation_exchange_1d/run.py", "description": "Right end of the column", "note": "used by run_from_json.py"},
+    "chemistry_cells": {"default": 1000, "unit": "-", "source": "examples/cation_exchange_1d/run.sh", "description": "Chemistry cells (second argument of run.sh; script default 100 in run.sh); fixed in time", "note": "used by run_from_json.py"}
+  },
+  "flow_and_transport": {
+    "porosity": {"default": 0.3, "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Porosity of the exchange column (EXCHANGE_POROSITY)", "note": "documented only"},
+    "velocity": {"default": 0.000125, "unit": "m/s", "source": "examples/cation_exchange_1d/run.py", "description": "Advective velocity", "note": "used by run_from_json.py"},
+    "diffusion_dispersion": {"default": 1e-09, "unit": "m^2/s", "source": "examples/cation_exchange_1d/run.py", "description": "Dispersion coefficient; examples/cation_exchange_1d/run.py maps Pe 100/1000/10000 to 1e-7/1e-8/1e-9", "note": "used by run_from_json.py; Pe = velocity*length/diffusion = 1e4"},
+    "peclet": {"default": 10000, "unit": "-", "source": "examples/cation_exchange_1d/run.py", "description": "Peclet number selecting the diffusion in examples/cation_exchange_1d/run.py (derived: v*L/D)", "note": "documented only"}
+  },
+  "chemistry": {
+    "type": {"default": "cation_exchange", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Chemistry class: CationExchangePhreeqcRM (the only one the runner supports)", "note": "used by run_from_json.py"},
+    "database": {"default": "data/database/phreeqc.dat", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "PHREEQC database file (examples/cation_exchange_1d/run.py)", "note": "used by run_from_json.py"},
+    "transported_components": {"default": ["Ca", "Cl", "Na", "K", "N"], "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "EXCHANGE_COMPONENTS", "note": "documented only"},
+    "exchanger_capacity": {"default": 0.0011, "unit": "mol/kgw", "source": "src/asrtm_dg/engines/exchange.py", "description": "Exchanger X (EXCHANGE 1, SetUnitsExchange(1))", "note": "documented only"},
+    "inlet_solution": {"default": "SOLUTION 0", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Inlet: temp 25, pH 7 charge, pe 12.5, units mol/kgw, Ca 0.6e-3, Cl 1.2e-3, Na 0, K 0, N(5) 0", "note": "documented only"},
+    "initial_solution": {"default": "SOLUTION 10", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Initial water: temp 25, pH 7 charge, pe 12.5, units mol/kgw, Na 1.0e-3, K 0.2e-3, N(5) 1.2e-3, Ca 0, Cl 0", "note": "documented only"},
+    "aqueous_units": {"default": "mol/L (SetUnitsSolution(2))", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Units exchanged with PhreeqcRM", "note": "documented only"}
+  },
+  "time": {
+    "time_step": {"default": 0.543216, "unit": "s", "source": "examples/cation_exchange_1d/run.py", "description": "Prescribed time step", "note": "used by run_from_json.py"},
+    "number_of_steps": {"default": 900, "unit": "-", "source": "examples/cation_exchange_1d/run.py", "description": "Number of steps (final time = steps*time_step)", "note": "used by run_from_json.py"}
+  },
+  "boundary_and_initial_conditions": {
+    "inlet_boundary": {"default": "Dirichlet, inlet SOLUTION 0", "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "Inflow concentration from the chemistry boundary", "note": "documented only"},
+    "outlet_boundary": {"default": "outflow", "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "Outflow condition of the 1D transport", "note": "documented only"},
+    "initial_condition": {"default": "SOLUTION 10 in every cell", "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "Initial pore water everywhere", "note": "documented only"}
+  }
+}

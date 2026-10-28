@@ -1,189 +1,70 @@
-# asrtm-dg: chemistry layer of ASRTM-PHREEQC
+# ASRTM-PHREEQC
 
-`asrtm-dg` (import name `asrtm_dg`) is the **geochemistry layer** of
-ASRTM-PHREEQC as a standalone library. It wraps **PhreeqcRM** (the reaction module of
-PHREEQC 3) and knows **nothing about meshes or dolfinx**: it receives arrays (concentrations,
-water volumes, masks) and returns the reacted state.
+Adaptive stabilised reactive transport in porous media, coupling FEniCSx (transport) and PHREEQC (geochemistry).
+This repository (`asrtm-dg`, import name `asrtm_dg`) holds the ASRTM-PHREEQC geochemistry layer, the coupling and the
+input decks and short run scripts for the examples of the accompanying paper; the adaptive DG transport is provided by
+the separate package [`adaptdg`](https://github.com/jfgiraldoa/adaptdg), used as a pluggable backend.
 
-> **Status: pre-alpha, interface not stable.** The package is being extracted from
-> working research codes; geometry, units, state, native_output and the PhreeqcRM engines are copied from the source;
-> `ReactorPool`, `mask` and `transfer` are still stubs. Engines need `phreeqcrm` and a PHREEQC
-> database path supplied by the caller (not bundled).
+## Summary
 
-## History
+Reactive transport with sharp reaction fronts is solved with a sequential non-iterative (SNIA) splitting of
+transport and geochemistry. Transport is stabilised by residual minimisation in a discontinuous Galerkin (DG) norm,
+which also gives species-specific error indicators. These indicators drive a chemistry-aware refinement of the
+transport mesh towards the reaction fronts. Geochemistry is solved with PHREEQC through PhreeqcRM on a fixed grid,
+linked to the transport mesh by a mass-conservative transfer. The scope is single-phase, saturated flow.
+`asrtm-dg` wraps PhreeqcRM and calls the transport backend through a small interface; the glue API is described in
+`docs/USAGE.md` and the design rules in `docs/DESIGN.md`.
 
-This library is the successor of the **Phreeqnics** wrapper (FEniCS + PHREEQC). It is the
-chemistry layer used by ASRTM (adaptive stabilised reactive transport), and it is designed so
-that other applications, such as Richards flow in variably saturated soils or fractured media,
-can reuse it unchanged.
+## Examples
 
-## Final goal: the ASRTM-PHREEQC engine as a package
+Run from any directory; `PY=/path/to/python` selects the interpreter. Output goes to `out/`. Each example folder has
+its own README with the full-length case.
 
-`asrtm-dg` is becoming the ASRTM-PHREEQC engine: one call runs a full reactive-transport
-simulation, and the transport code is an interchangeable **backend**. The glue
-(`asrtm_dg.coupling`) defines neutral `ChemistryHooks` (snapshot, react, boundary, ...) and
-`RunSettings`, and a `TransportBackend` protocol (`run(hooks, settings) -> RunResult`). The
-backend owns its time loop and mesh adaptation and calls the chemistry hooks; another transport
-code plugs in with `register_backend(name, factory)`. The default backend `adaptdg` (separate
-package, optional) reproduces the original drivers bitwise. Three families so far: the 2D
-calcite-dolomite case, the two 1D cases (Engesgaard and cation exchange) and MoMaS Easy 2D.
+- **Engesgaard** (`examples/engesgaard_1d`): 1D calcite-dolomite column with equilibrium and kinetic chemistry; `bash examples/engesgaard_1d/run.sh` (seconds).
+- **Cation exchange** (`examples/cation_exchange_1d`): 1D exchange column with adaptive mesh; `bash examples/cation_exchange_1d/run.sh 100` (about 4 s).
+- **2D front** (`examples/front2d_calcite_dolomite`): 2D equilibrium calcite-dolomite front; `STEPS=4 bash examples/front2d_calcite_dolomite/run.sh` (about 10 s).
+- **Porosity change** (`examples/case4_porosity`): gypsum precipitation and clogging; needs two input files of the benchmark of Xie et al. (2015), not redistributed here (set `ASRTM_CASE4_DATA` to the folder that contains `phreeqc_database.txt` and `initial_solutions.phrq`); `STEPS=20 bash examples/case4_porosity/run.sh` (seconds).
+- **MoMaS** (`examples/momas2d`): 2D heterogeneous flow with anisotropic dispersion; `bash examples/momas2d/run.sh` (seconds).
 
-## Dependency rule
-
-Applications depend on this library. `adaptdg` (adaptive transport) is an **optional**
-dependency of `asrtm-dg`, imported lazily and only inside `backends/adaptdg_backend.py`;
-`adaptdg` never imports `asrtm-dg`. `import asrtm_dg` needs neither adaptdg, dolfinx nor
-phreeqcrm.
+Plots exist for the two 1D cases (`plot.py` in the example folder) and for MoMaS.
 
 ## Install
 
-PhreeqcRM is not pip-installable. Create a conda-forge environment first, then install the
-package:
-
 ```bash
-conda create -n asrtm-phreeqc -c conda-forge python=3.12 phreeqcrm
+conda env create -f environment.yml    # python 3.12, fenics-dolfinx 0.11, phreeqcrm, mpich, adaptdg, ...
 conda activate asrtm-phreeqc
-pip install asrtm-dg
+pip install -e .
 ```
 
-`import asrtm_dg` works without PhreeqcRM; it is imported lazily. Until the first PyPI
-release, install from the repository:
+If `adaptdg` is not already in the environment: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git"`.
+On macOS set `FI_PROVIDER=tcp` and single-thread BLAS (the example scripts do it). Quick tests: `python -m pytest -q`.
+
+## Run an example
+
+The 1D cation-exchange column at Pe = 10^4 with adaptive mesh:
 
 ```bash
-pip install "git+https://github.com/jfgiraldoa/asrtm-dg.git"
+python run_from_json.py                                  # about 27 s on one core
+python examples/cation_exchange_1d/plot.py 10000 1000    # saves out/cation_exchange_1d/profiles.png
 ```
 
-## Usage: one call, default backend adaptdg
-
-Needs `adaptdg` (until it is published: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git"`),
-dolfinx and phreeqcrm (conda-forge).
-
-```python
-from asrtm_dg import AdaptivitySettings, EquilibriumCalciteDolomite2DPhreeqcRM, RunSettings, run_reactive_transport
-
-engine = EquilibriumCalciteDolomite2DPhreeqcRM(shape=(24, 24), database="phreeqc.dat")
-adap = AdaptivitySettings(0.3, 0.5, 0.24, 0.35, (5, 5), 2)
-settings = RunSettings(lower=(0, 0), upper=(0.5, 0.5), chemistry_cells=(24, 24), time_step=1500.0, steps=12, diffusion=7.07107e-10, velocity=(1e-5, -1e-5), degree=1, adaptivity=adap, time_scheme="bdf2")
-result = run_reactive_transport(settings, engine, backend="adaptdg")  # result.raw = adaptdg AdaptiveRun2D
-```
-
-### 1D family (Engesgaard, cation exchange)
-
-Needs only `adaptdg` (numpy/scipy, no dolfinx) and phreeqcrm. Separate entry point
-`run_reactive_transport_1d` (the 2D API is unchanged):
-
-```python
-from asrtm_dg import (AdaptivitySettings1D, CationExchangePhreeqcRM, EngesgaardPhreeqcRM,
-                      RunSettings1D, run_reactive_transport_1d)
-
-# Cation exchange, adaptive (Pe = 100, 100 chemistry cells)
-engine = CationExchangePhreeqcRM(cells=100, database="phreeqc.dat")
-settings = RunSettings1D(lower=0.0, upper=0.08, chemistry_cells=100, time_step=0.543216, steps=900,
-                         diffusion=1e-7, velocity=1.25e-4, adaptivity=AdaptivitySettings1D())
-result = run_reactive_transport_1d(settings, engine)   # result.extra["last_chemistry"].molalities
-
-# Engesgaard, uniform residual-minimisation mesh (adaptivity off)
-engine = EngesgaardPhreeqcRM(cells=100, database="phreeqc.dat")
-settings = RunSettings1D(lower=0.0, upper=0.5, chemistry_cells=100, time_step=533.0, steps=40,
-                         diffusion=6.28125e-8, velocity=9.380863039399625e-6,
-                         adaptivity=AdaptivitySettings1D.uniform(100))
-result = run_reactive_transport_1d(settings, engine)
-```
-
-### MoMaS Easy 2D (adaptive ADAP and uniform DG1)
-
-Needs `adaptdg` (with `loop_momas`), dolfinx and phreeqcrm. Separate entry point `run_reactive_transport_momas`; the model
-is `examples/momas2d/spec.json` of ASRTM-PHREEQC (the PHREEQC database is generated from it):
-
-```python
-from asrtm_dg import AdaptivitySettingsMomas, RunSettingsMomas, run_reactive_transport_momas
-
-# Short run of the example: chemistry grid 42 x 20 squares, t = 0.1 (adaptive); adaptivity=None runs the uniform DG1 version
-settings = RunSettingsMomas(kc=2, regime="dispersive", dt=0.0125, end_time=0.1, save_times=(0.1,),
-                            adaptivity=AdaptivitySettingsMomas(solves=3))
-result = run_reactive_transport_momas(settings, "spec.json")   # result.raw = {"geometry", "saved", "stats"}
-```
-
-### Case 4: porosity change (Xie B2)
-
-Needs `adaptdg` (with `adaptdg.case4`), dolfinx (except DG0/`fv0`), phreeqcrm and the benchmark inputs of Xie et al. (2015)
-(not distributed here): set `ASRTM_CASE4_DATA` to the folder with `phreeqc_database.txt` and `initial_solutions.phrq`
-before importing the engine. Separate entry point `run_reactive_transport_case4`; the loop is a thin step loop that
-reproduces only the numerical loop of `run_case4_dg.py` (no SQLite, checkpoint/resume or CLI; rows are returned in memory):
-
-```python
-from asrtm_dg import RunSettingsCase4, run_reactive_transport_case4
-
-# The example: DG1, 80 cells, 20 steps of 6 h. history="fv0": DG0; transport="adap_fast", positivity="local_minmod",
-# adap_max_level=3: adaptive ADAP; transport="uniform_fine": uniform fine-mesh reference.
-settings = RunSettingsCase4(cells=80, steps=20, progress=lambda k, n, row: print(f"step {k}/{n}"))
-result = run_reactive_transport_case4(settings)   # engine=None: a new Case4Chemistry(80); pass a fresh engine per run
-rows = result.raw["rows"]                         # row 0 = initial state; porosity, concentrations, minerals, records
-```
-
-## Planned API (sketch)
-
-```python
-from asrtm_dg import ReactorPool, activity_mask
-
-pool = ReactorPool(n_cells, mode="COPY", database="phreeqc.dat", input_file="problem.pqi")
-mask = activity_mask(conc, conc_ref, water_volume)
-result = pool.react(conc, water_volume, dt, mask=mask)   # water_volume = theta * V
-conc_new = result.state.concentrations
-calcite = result.state.solids["calcite"]
-```
-
-## Folder structure
-
-```
-asrtm-dg/
-├── src/asrtm_dg/   # engine, state, units, transfer, mask
-├── tests/               # unit and API-surface tests
-├── docs/DESIGN.md       # interface rules and extraction plan
-└── .github/             # CI and release workflows
-```
-
-## Tests
-
-```bash
-pip install -e ".[dev]"
-python -m pytest -q
-```
+`problem.json` holds the problem definition and `numerics.json` the numerical settings, each entry with its default
+value, unit and source file. Entries whose note says "documented only" are not read by the script.
 
 ## How to cite
 
-If you use this software, please cite it (see `CITATION.cff`; a DOI will be added with the
-first release) together with the references below.
+- Software: see `CITATION.cff` (archive DOI to be added at release via Zenodo).
+- Paper: Giraldo, J. F., Poulet, T., Vialle, S., & Calo, V. M. (under review). Adaptive Stabilised Reactive
+  Transport in Porous Media with Reaction Fronts.
 
-## References
+## Previous work
 
-1. Parkhurst, D. L., & Appelo, C. A. J. (2013). Description of input and examples for PHREEQC
-   version 3. *USGS Techniques and Methods*, 6-A43.
-
-2. Parkhurst, D. L., & Wissmeier, L. (2015). PhreeqcRM: A reaction module for transport
-   simulators based on the geochemical model PHREEQC. *Advances in Water Resources*, 83,
-   176-189.
-
-3. Giraldo, J. F., & Calo, V. M. (2023). An Adaptive in Space, Stabilized Finite Element
-   Method via Residual Minimization for Linear and Nonlinear Unsteady
-   Advection–Diffusion–Reaction Equations. *Mathematical and Computational Applications*,
-   28(1), 7. [https://doi.org/10.3390/mca28010007](https://doi.org/10.3390/mca28010007)
-
-4. Giraldo, J. F., & Calo, V. M. (2023). A variational multiscale method derived from an
-   adaptive stabilized conforming finite element method via residual minimization on dual
-   norms. *Computer Methods in Applied Mechanics and Engineering*, 417, 116285.
-   [https://doi.org/10.1016/j.cma.2023.116285](https://doi.org/10.1016/j.cma.2023.116285)
-
-5. Giraldo, J. F., Poulet, T., Vialle, S., & Calo, V. M. (under review). Adaptive Stabilised
-   Reactive Transport in Porous Media with Reaction Fronts.
+- Giraldo, J. F., & Calo, V. M. (2023). *Mathematical and Computational Applications*, 28(1), 7. https://doi.org/10.3390/mca28010007
+- Giraldo, J. F., & Calo, V. M. (2023). *Computer Methods in Applied Mechanics and Engineering*, 417, 116285. https://doi.org/10.1016/j.cma.2023.116285
+- Giraldo, J. F., & Calo, V. M. (2025). *Advances in Computational Science and Engineering*, 4.
+- Liu, C., Giraldo, J. F., Calo, V. M., Regenauer-Lieb, K., & Hu, M. (2026). *Journal of Computational Physics*, 548, 114598. https://doi.org/10.1016/j.jcp.2025.114598
 
 ## License
 
-This project is distributed under the MIT License, a permissive open-source license that
-allows reuse, modification and distribution with proper attribution.
-© 2025–2026 Juan Felipe Giraldo Avila. See the `LICENSE` file for details.
-
-## Contributing
-
-Contributions are welcome. Feel free to open issues, submit pull requests or suggest new
-features.
+MIT, (c) 2025-2026 Juan Felipe Giraldo Avila; see `LICENSE`. `data/database/phreeqc.dat` is distributed with PHREEQC
+by the U.S. Geological Survey (public domain).

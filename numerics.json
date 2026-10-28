@@ -1,0 +1,42 @@
+{
+  "_description": "General template of the TECHNICAL (numerical) settings. Defaults describe the 1D cation-exchange column, Pe = 1e4, ADAP (examples/cation_exchange_1d/run.py, AdaptivitySettings1D). Read by run_from_json.py only; the library code does not read it.",
+  "_how_to_read": "Same format as problem.json. 'documented only' = not read by run_from_json.py.",
+  "transport_discretisation": {
+    "method": {"default": "residual_minimization", "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "DG1 residual test, CG1 trial, dual-norm minimisation (the runner supports only this)", "note": "documented only"},
+    "sip_penalty": {"default": 8.0, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "SIP penalty (penalty/h)", "note": "used by run_from_json.py"},
+    "advection_stabilisation": {"default": "upwind", "unit": "-", "source": "adaptdg:src/adaptdg/rm_1d.py", "description": "Upwind advection", "note": "documented only"},
+    "history_representation": {"default": "DG1", "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "Transport history projected exactly between meshes (cells_to_dg1)", "note": "documented only"}
+  },
+  "error_estimator_and_adaptivity": {
+    "enabled": {"default": true, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Adaptive transport mesh (the runner supports adaptive runs only)", "note": "documented only"},
+    "theta": {"default": 0.3, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Doerfler marking parameter", "note": "used by run_from_json.py"},
+    "epsilon_chem": {"default": 0.1, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Minimum eligible indicator fraction for a species to mark", "note": "used by run_from_json.py"},
+    "eligibility_factor": {"default": 0.24, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Cells larger than factor*h_chem are eligible (sets the minimum cell size)", "note": "used by run_from_json.py"},
+    "tie_tolerance": {"default": 0.35, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Tolerance to include tied indicators", "note": "used by run_from_json.py"},
+    "initial_cells": {"default": 4, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Initial transport cells", "note": "used by run_from_json.py"},
+    "first_step_solves": {"default": 30, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Maximum solves at the first step", "note": "used by run_from_json.py"},
+    "step_solves": {"default": 3, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Maximum solves per step (refinement every step)", "note": "used by run_from_json.py"},
+    "coarsen_tol": {"default": 0.001, "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "Coarsening tolerance", "note": "used by run_from_json.py"},
+    "coarsen_interval": {"default": 1, "unit": "steps", "source": "src/asrtm_dg/coupling_1d.py", "description": "Coarsen every k steps", "note": "used by run_from_json.py"},
+    "minimum_cell_size": {"default": null, "unit": "m", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "Not a separate parameter: eligibility_factor * chemistry cell size", "note": "documented only"}
+  },
+  "chemistry_coupling": {
+    "splitting": {"default": "SNIA sequential non-iterative: transport then chemistry", "unit": "-", "source": "README.md", "description": "Operator splitting", "note": "documented only"},
+    "chemistry_mesh_fixed": {"default": true, "unit": "-", "source": "README.md", "description": "Chemistry mesh is not adapted", "note": "documented only"},
+    "positivity": {"default": "clip", "unit": "-", "source": "src/asrtm_dg/coupling_1d.py", "description": "AdaptivitySettings1D.positivity (legacy_clip)", "note": "used by run_from_json.py"},
+    "phreeqcrm_threads": {"default": 1, "unit": "-", "source": "src/asrtm_dg/engines/exchange.py", "description": "PhreeqcRM thread count (constructor default)", "note": "documented only"}
+  },
+  "time_stepping": {
+    "scheme": {"default": "backward Euler", "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "Time integrator of the 1D adaptive transport", "note": "documented only"}
+  },
+  "linear_solver": {
+    "ksp_type": {"default": "preonly", "unit": "-", "source": "adaptdg:src/adaptdg/transport.py", "description": "PETSc KSP type (direct solve); the 1D adaptive path assembles its own operators", "note": "documented only"},
+    "pc_type": {"default": "lu", "unit": "-", "source": "adaptdg:src/adaptdg/transport.py", "description": "Direct factorisation", "note": "documented only"},
+    "tolerances": {"default": null, "unit": "-", "source": "adaptdg:src/adaptdg/loop_1d.py", "description": "No iterative tolerances in the 1D adaptive path", "note": "documented only"}
+  },
+  "parallel_and_io": {
+    "environment": {"default": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 FI_PROVIDER=tcp", "unit": "-", "source": "examples/cation_exchange_1d/run.sh", "description": "Set by run.sh; run_from_json.py sets the same", "note": "documented only"},
+    "output_dir": {"default": "out/cation_exchange_1d", "unit": "-", "source": "examples/cation_exchange_1d/run.sh", "description": "Output folder", "note": "used by run_from_json.py"},
+    "output_file": {"default": "adap_Pe{pe}_c{chemistry_cells}.npz", "unit": "-", "source": "examples/cation_exchange_1d/run.py", "description": "Output name read by examples/cation_exchange_1d/plot.py", "note": "used by run_from_json.py"}
+  }
+}

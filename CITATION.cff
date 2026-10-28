@@ -1,10 +1,55 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "asrtm-dg"
-version: 0.0.1
+title: "ASRTM-PHREEQC (asrtm-dg): adaptive stabilised reactive transport coupling FEniCSx and PHREEQC"
+type: software
 authors:
   - family-names: "Giraldo Avila"
     given-names: "Juan Felipe"
 license: MIT
+version: "0.0.1"
 repository-code: "https://github.com/jfgiraldoa/asrtm-dg"
-# TODO: doi, date-released
+# TODO: add doi (archive DOI of the accepted release) and date-released.
+# doi: "10.xxxx/TODO"
+references:
+  - type: article
+    title: "An Adaptive in Space, Stabilized Finite Element Method via Residual Minimization for Linear and Nonlinear Unsteady Advection--Diffusion--Reaction Equations"
+    authors:
+      - {family-names: "Giraldo", given-names: "Juan F."}
+      - {family-names: "Calo", given-names: "Victor M."}
+    journal: "Mathematical and Computational Applications"
+    volume: 28
+    issue: 1
+    start: 7
+    year: 2023
+    doi: "10.3390/mca28010007"
+  - type: article
+    title: "A variational multiscale method derived from an adaptive stabilized conforming finite element method via residual minimization on dual norms"
+    authors:
+      - {family-names: "Giraldo", given-names: "Juan F."}
+      - {family-names: "Calo", given-names: "Victor M."}
+    journal: "Computer Methods in Applied Mechanics and Engineering"
+    volume: 417
+    start: 116285
+    year: 2023
+    doi: "10.1016/j.cma.2023.116285"
+  - type: article
+    title: "An unfitted domain approach using a stabilized residual minimization method for Dirichlet problems."
+    authors:
+      - {family-names: "Giraldo", given-names: "Juan F."}
+      - {family-names: "Calo", given-names: "Victor M."}
+    journal: "Advances in Computational Science & Engineering (ACSE)"
+    volume: 4
+    year: 2025
+  - type: article
+    title: "An adaptive stabilized finite element method for coupled nonlinear reaction-diffusion systems"
+    authors:
+      - {family-names: "Liu", given-names: "Chong"}
+      - {family-names: "Giraldo", given-names: "Juan F."}
+      - {family-names: "Calo", given-names: "Victor M."}
+      - {family-names: "Regenauer-Lieb", given-names: "Klaus"}
+      - {family-names: "Hu", given-names: "Manman"}
+    journal: "Journal of Computational Physics"
+    volume: 548
+    start: 114598
+    year: 2026
+    doi: "10.1016/j.jcp.2025.114598"

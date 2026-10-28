@@ -1,0 +1,22 @@
+name: asrtm-phreeqc
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - fenics-dolfinx=0.11.*
+  - mpich
+  - mpi4py
+  - petsc
+  - petsc4py
+  - numpy
+  - scipy
+  - h5py
+  - gmsh
+  - meshio
+  - matplotlib
+  - pytest
+  - phreeqcrm
+  - pip
+  - pip:
+      - git+https://github.com/jfgiraldoa/adaptdg.git
