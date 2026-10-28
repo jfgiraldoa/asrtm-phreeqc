@@ -104,6 +104,23 @@ settings = RunSettingsMomas(kc=2, regime="dispersive", dt=0.0125, end_time=0.1, 
 result = run_reactive_transport_momas(settings, "spec.json")   # result.raw = {"geometry", "saved", "stats"}
 ```
 
+### Case 4: porosity change (Xie B2)
+
+Needs `adaptdg` (with `adaptdg.case4`), dolfinx (except DG0/`fv0`), phreeqcrm and the benchmark inputs of Xie et al. (2015)
+(not distributed here): set `ASRTM_CASE4_DATA` to the folder with `phreeqc_database.txt` and `initial_solutions.phrq`
+before importing the engine. Separate entry point `run_reactive_transport_case4`; the loop is a thin step loop that
+reproduces only the numerical loop of `run_case4_dg.py` (no SQLite, checkpoint/resume or CLI; rows are returned in memory):
+
+```python
+from asrtm_dg import RunSettingsCase4, run_reactive_transport_case4
+
+# The example: DG1, 80 cells, 20 steps of 6 h. history="fv0": DG0; transport="adap_fast", positivity="local_minmod",
+# adap_max_level=3: adaptive ADAP; transport="uniform_fine": uniform fine-mesh reference.
+settings = RunSettingsCase4(cells=80, steps=20, progress=lambda k, n, row: print(f"step {k}/{n}"))
+result = run_reactive_transport_case4(settings)   # engine=None: a new Case4Chemistry(80); pass a fresh engine per run
+rows = result.raw["rows"]                         # row 0 = initial state; porosity, concentrations, minerals, records
+```
+
 ## Planned API (sketch)
 
 ```python

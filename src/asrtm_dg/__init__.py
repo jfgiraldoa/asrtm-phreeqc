@@ -33,6 +33,13 @@ from asrtm_dg.coupling_1d import (
     chemistry_hooks_1d_from_engine,
     run_reactive_transport_1d,
 )
+from asrtm_dg.coupling_case4 import (
+    ChemistryHooksCase4,
+    RunSettingsCase4,
+    TransportBackendCase4,
+    chemistry_hooks_case4_from_engine,
+    run_reactive_transport_case4,
+)
 from asrtm_dg.coupling_momas import (
     AdaptivitySettingsMomas,
     ChemistryHooksMomas,
@@ -65,6 +72,11 @@ from asrtm_dg.units import (
 __version__ = "0.0.1"
 
 __all__ = [
+    "ChemistryHooksCase4",
+    "RunSettingsCase4",
+    "TransportBackendCase4",
+    "chemistry_hooks_case4_from_engine",
+    "run_reactive_transport_case4",
     "AdaptivitySettingsMomas",
     "ChemistryHooksMomas",
     "RunSettingsMomas",

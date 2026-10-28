@@ -10,6 +10,7 @@ import numpy as np
 
 from asrtm_dg.coupling import ChemistryHooks, RunResult, RunSettings, register_backend
 from asrtm_dg.coupling_1d import ChemistryHooks1D, RunSettings1D
+from asrtm_dg.coupling_case4 import ChemistryHooksCase4, RunSettingsCase4, run_step_loop
 from asrtm_dg.coupling_momas import ChemistryHooksMomas, RunSettingsMomas
 
 _MISSING = (
@@ -43,6 +44,14 @@ def _import_adaptdg_momas():
     except ImportError as exc:
         raise ImportError(_MISSING) from exc
     return loop_momas, coupled_momas, flow
+
+
+def _import_adaptdg_case4():
+    try:
+        import adaptdg.case4.coupling as case4_coupling
+    except ImportError as exc:
+        raise ImportError(_MISSING) from exc
+    return case4_coupling
 
 
 class _Chemistry1DAdapter:
@@ -206,6 +215,91 @@ class AdaptdgBackend:
             final_time=float(settings.end_time),
             extra=dict(raw),
         )
+
+    def run_case4(self, hooks: ChemistryHooksCase4, settings: RunSettingsCase4) -> RunResult:
+        """Case 4 (evolving porosity): thin step loop over ``adaptdg.case4`` (needs dolfinx for most transports).
+
+        Builds the transport object exactly as ``run_case4_dg.py::main`` does (same branch order) and runs
+        :func:`asrtm_dg.coupling_case4.run_step_loop` with ``adaptdg.case4.coupling.advance_case4_step``."""
+
+        coupling = _import_adaptdg_case4()
+        s = settings
+        raw_chem = hooks.chemistry
+        if s.clog_porosity is not None:
+            if hooks.install_clog_threshold is None:
+                raise ValueError("these hooks cannot install the clogging threshold")
+            hooks.install_clog_threshold(s.clog_porosity)
+        varying, adaptive, tb = s.varying, s.adaptive, s.time_scheme is not None
+        dt_sub = s.step_s / s.substeps
+        next_dt = None
+        if varying:
+            from adaptdg.case4.variable_dt import VariableDtHistoryDGTransport, next_dt
+        if s.transport == "adap_asfem":
+            from adaptdg.case4.adap_asfem import ASFEMAdaptiveTransport, ASFEMSettings
+            transport = ASFEMAdaptiveTransport(raw_chem, dt_sub, ASFEMSettings(
+                tolerance=s.asfem_tolerance, norm=s.asfem_norm, max_solves=s.asfem_max_solves,
+                max_level=s.adap_max_level, resolution_threshold=s.asfem_resolution,
+                bound_tolerance=s.asfem_bounds, coarsen_tolerance=s.adap_coarsen_tolerance),
+                scheme=s.time_scheme or "be")
+        elif tb:
+            from adaptdg.case4.adap_persistent import PersistentSettings
+            from adaptdg.case4.transport_bdf2 import BDF2AdaptiveTransport, BDF2DGTransport
+            if adaptive:
+                transport = BDF2AdaptiveTransport(raw_chem, dt_sub, PersistentSettings(
+                    max_level=s.adap_max_level, theta=s.adap_theta,
+                    max_solves=s.adap_max_solves, coarsen_tolerance=s.adap_coarsen_tolerance),
+                    scheme=s.time_scheme)
+            else:
+                transport = BDF2DGTransport(raw_chem, dt_sub, scheme=s.time_scheme)
+        elif adaptive:
+            from adaptdg.case4.adap_persistent import PersistentAdaptiveTransport, PersistentSettings
+            if s.transport == "adap_fast":
+                from adaptdg.case4.adap_fast import (
+                    FastPersistentAdaptiveTransport as PersistentAdaptiveTransport,
+                )
+            if s.transport == "uniform_fine":
+                from adaptdg.case4.adap_fast import UniformFineTransport
+                transport = UniformFineTransport(raw_chem, dt_sub, s.adap_max_level)
+            else:
+                transport = PersistentAdaptiveTransport(raw_chem, dt_sub, PersistentSettings(
+                    max_level=s.adap_max_level, theta=s.adap_theta,
+                    max_solves=s.adap_max_solves, coarsen_tolerance=s.adap_coarsen_tolerance))
+        elif s.transport_cells:
+            if s.transport != "dg" or s.history != "dg1" or s.cells % s.transport_cells:
+                raise ValueError(
+                    "transport_cells needs transport dg, history dg1 and cells a multiple of it")
+            from adaptdg.case4.coarse_transport import CoarseTransportDG
+            transport = CoarseTransportDG(raw_chem, dt_sub, s.transport_cells, varying,
+                                          positivity=s.positivity)
+        elif s.history == "fv0":
+            from adaptdg.case4.fv_transport import FVUpwindTransport
+            transport = FVUpwindTransport(raw_chem, dt_sub)
+        else:
+            from adaptdg.case4.dg_history import HistoryDGTransport
+            transport = (VariableDtHistoryDGTransport if varying else HistoryDGTransport)(
+                raw_chem, dt_sub, history=s.history, positivity=s.positivity,
+                tvb_m=s.tvb_m, reaction_update=s.reaction_update)
+        if s.adap_positivity != "global_projection":
+            if s.transport not in ("adap_fast", "uniform_fine") or tb:
+                raise ValueError(
+                    "adap_positivity local applies to transport adap_fast / uniform_fine (BE)")
+            transport.positivity_mode = s.adap_positivity
+        if adaptive:
+            transport.reaction_update = s.reaction_update
+            if s.positivity in ("local_minmod", "local_minmod_chem", "local_fct"):
+                if s.transport != "adap_fast":
+                    raise ValueError(
+                        "positivity local_minmod(_chem)/local_fct with adaptive transport is "
+                        "implemented for adap_fast")
+                transport.limiter = {"local_minmod": "minmod", "local_minmod_chem": "minmod_chem",
+                                     "local_fct": "fct"}[s.positivity]
+
+        def advance(chemistry, state, tr, **kwargs):
+            return coupling.advance_case4_step(chemistry, state, tr, model=hooks.model, **kwargs)
+
+        return run_step_loop(hooks, s, transport, advance=advance,
+                             initial_state=coupling.Case4State.initial, next_dt=next_dt,
+                             backend_name=self.name)
 
 
 register_backend("adaptdg", AdaptdgBackend)

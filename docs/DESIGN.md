@@ -54,8 +54,34 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   `RunResult.raw` is the source dict `{geometry, saved, stats}`. Backends implement `run_momas` (`TransportBackendMomas`).
   Equality: bitwise, see adaptdg DESIGN.md piece 8 (5 cases, 0 differences). MoMaS is compared with published maps only; no
   PHAST/MIN3P data or comparison code is included.
-- Extending to other cases (Case 4) means new hooks builders (and settings types if
-  the loop signature differs) behind the same protocol.
+- Case 4 family (`coupling_case4`): entry point `run_reactive_transport_case4(settings, engine=None, backend="adaptdg")`. Option (b)
+  of adaptdg DESIGN.md piece 9: a THIN STEP LOOP in the glue (`run_step_loop`) that reproduces only the numerical loop of
+  `methods/case4dev/run_case4_dg.py::main` (dt rule via `next_dt`, output-time shortening, `advance_case4_step`, the per-step
+  records and diagnostics: element inventories, cumulative boundary balance, BDF2 offsets, positivity aggregation, boundary
+  and outlet arrays, nodal values, transport edges). Not reproduced: argparse, SQLite history, flock, code hashes, checkpoint
+  writes (PHREEQC RAW dumps) and resume, progress printing (a `progress` callback replaces it). `ChemistryHooksCase4` carries the
+  engine (`Case4Chemistry`), the `Case4Model` namespace (`VM_M3_MOL`, `darcy_flux_m_s`, `ReactorVolumeBasis`, `evolve_porosity`
+  of asrtm-dg), the column length and `install_clog_threshold` (verbatim `_install_clog_threshold`, engine side). The loop wraps
+  the engine in `TimedChemistry` (verbatim): the Na balance and `time_override_s` (exact midpoint time with a variable dt) enter the
+  records and the kinetic call, so they are part of the numerics, not only diagnostics. The backend (`run_case4`) builds the
+  transport object with the same branch order as the driver (ASFEM, BDF2, ADAP persistent/fast, uniform_fine, coarse DG1, FV0,
+  DG1 history, variable-dt DG1) and passes `advance_case4_step` bound to the model; another transport plugs in with `run_case4`
+  (`TransportBackendCase4`) and may reuse `run_step_loop`. `RunResult.raw = {rows, components, edges_m, summary}`; row 0 is the
+  initial state; each row has the columns of the driver's history table (arrays copied; `retain_rows=False` + `step_callback`
+  for long runs). Supported driver paths: `--transport dg|adap|adap_fast|uniform_fine|adap_asfem`, `--time-scheme be|bdf2`,
+  `--history mean|dg1|fv0`, all positivity variants, `--transport-cells`, `--reaction-update`, `--tvb-m`, `--adap-positivity`,
+  `--dt-rule fixed|courant` with `--output-years`, `--geometry-update`, `--clog-porosity`, `adap_*`/`asfem_*`. NOT supported:
+  `--case b1` (needs `chemistry_b1`, not extracted to asrtm-dg), more than 80 cells (`Case4Chemistry` maps cell i to resident
+  SOLUTION i+1; the driver's `chemistry_n.make_chemistry(cells, "single")` is not extracted: pass an own engine with the same
+  interface), `--resume`, `--stop-after-steps`, checkpoint/history files. For N <= 80 the two mappings give bitwise identical
+  states (verified below). Equality (throwaway script outside the repo, fenicsx python, serial): the source driver `main([...])`
+  vs the glue, `np.array_equal` on every per-step quantity of the history rows (step, time, Darcy flux, porosity, concentrations,
+  calcite, gypsum, nodal, boundary, outlet, transport edges), every record entry (timings excluded) and the summary worst-case
+  diagnostics: DG1 N=80 20 steps (the example, 2220 items); DG0 `fv0` N=80 20 steps (2220); ADAP fast minmod max level 1 N=20 4
+  steps (580); ADAP fast minmod_chem + proportional + reaction_midpoint (580); uniform_fine level 1 (580); DG1 minmod + TVB +
+  proportional, 4 substeps, dt 10800 (1348); variable dt (courant + output year, 15 steps, 1690); ADAP persistent DOLFINx (445);
+  ASFEM BDF2 (406); DG BDF2 (694); clogging + coarse transport 40->20 (760): 0 differences in all 11 setups (a negative control with a
+  deliberately different option reports 1065 differences). Limits: short runs (<= 20 steps), checkpoint/resume not exercised.
 
 ## Key interface rule: water volume, not porosity
 Chemistry receives the WATER VOLUME per cell (`theta * V`, m3 of water), never

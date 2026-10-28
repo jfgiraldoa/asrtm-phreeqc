@@ -6,6 +6,12 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- Case 4 (porosity change, Xie B2) glue (`coupling_case4`): `RunSettingsCase4` (options and defaults of `run_case4_dg.py`),
+  `ChemistryHooksCase4`, `chemistry_hooks_case4_from_engine`, `TransportBackendCase4` and
+  `run_reactive_transport_case4(settings, engine=None, backend="adaptdg")` with a thin step loop (`run_step_loop`) that
+  reproduces the numerical loop of the driver (no SQLite, flock, hashes, resume or CLI); the adaptdg backend gains
+  `run_case4` on top of `adaptdg.case4`. Bitwise equal to the source driver on DG1, DG0, ADAP (persistent, fast, ASFEM),
+  uniform fine, BDF2, variable dt, clogging and coarse transport. Other APIs unchanged.
 - MoMaS Easy 2D glue (`coupling_momas`): `RunSettingsMomas`, `AdaptivitySettingsMomas`, `UniformSettingsMomas`, `ChemistryHooksMomas`,
   `chemistry_hooks_momas_from_engine`, `TransportBackendMomas` and `run_reactive_transport_momas(settings, engine, backend="adaptdg")`
   (ADAP and uniform DG1 runs); the adaptdg backend gains `run_momas`; `engines.momas_fast.FastAnchorMomasPhreeqcRM` (copied from
