@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from asrtm_phreeqc.state import ReactionResult
+from asrtm_dg.state import ReactionResult
 
 
 class ReactorPool:

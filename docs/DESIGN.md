@@ -1,7 +1,7 @@
-# asrtm-phreeqc-lib design notes
+# asrtm-dg design notes
 
 ## Dependency rule
-Applications depend on this library (apps -> asrtm_phreeqc), never the reverse.
+Applications depend on this library (apps -> asrtm_dg), never the reverse.
 It must not import adaptdg, dolfinx or any app. PhreeqcRM is imported lazily so
 the package imports without it.
 

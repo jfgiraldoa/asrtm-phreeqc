@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "asrtm-phreeqc-lib"
+name = "asrtm-dg"
 version = "0.0.1"
 description = "Chemistry layer of ASRTM-PHREEQC: a mesh-agnostic PhreeqcRM wrapper (pre-alpha)."
 readme = "README.md"

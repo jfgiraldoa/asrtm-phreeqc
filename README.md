@@ -1,6 +1,6 @@
-# asrtm-phreeqc-lib: chemistry layer of ASRTM-PHREEQC
+# asrtm-dg: chemistry layer of ASRTM-PHREEQC
 
-`asrtm-phreeqc-lib` (import name `asrtm_phreeqc`) is the **geochemistry layer** of
+`asrtm-dg` (import name `asrtm_dg`) is the **geochemistry layer** of
 ASRTM-PHREEQC as a standalone library. It wraps **PhreeqcRM** (the reaction module of
 PHREEQC 3) and knows **nothing about meshes or dolfinx**: it receives arrays (concentrations,
 water volumes, masks) and returns the reacted state.
@@ -29,20 +29,20 @@ package:
 ```bash
 conda create -n asrtm-phreeqc -c conda-forge python=3.12 phreeqcrm
 conda activate asrtm-phreeqc
-pip install asrtm-phreeqc-lib
+pip install asrtm-dg
 ```
 
-`import asrtm_phreeqc` works without PhreeqcRM; it is imported lazily. Until the first PyPI
+`import asrtm_dg` works without PhreeqcRM; it is imported lazily. Until the first PyPI
 release, install from the repository:
 
 ```bash
-pip install "git+https://github.com/jfgiraldoa/asrtm-phreeqc-lib.git"
+pip install "git+https://github.com/jfgiraldoa/asrtm-dg.git"
 ```
 
 ## Planned API (sketch)
 
 ```python
-from asrtm_phreeqc import ReactorPool, activity_mask
+from asrtm_dg import ReactorPool, activity_mask
 
 pool = ReactorPool(n_cells, mode="COPY", database="phreeqc.dat", input_file="problem.pqi")
 mask = activity_mask(conc, conc_ref, water_volume)
@@ -54,8 +54,8 @@ calcite = result.state.solids["calcite"]
 ## Folder structure
 
 ```
-asrtm-phreeqc-lib/
-├── src/asrtm_phreeqc/   # engine, state, units, transfer, mask
+asrtm-dg/
+├── src/asrtm_dg/   # engine, state, units, transfer, mask
 ├── tests/               # unit and API-surface tests
 ├── docs/DESIGN.md       # interface rules and extraction plan
 └── .github/             # CI and release workflows

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-import asrtm_phreeqc as ap
+import asrtm_dg as ap
 
 
 @pytest.mark.xfail(raises=NotImplementedError, reason="TODO: implement units", strict=True)

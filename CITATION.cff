@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "asrtm-phreeqc-lib"
+title: "asrtm-dg"
 version: 0.0.1
 authors:
   - family-names: "Giraldo Avila"
     given-names: "Juan Felipe"
 license: MIT
-repository-code: "https://github.com/jfgiraldoa/asrtm-phreeqc-lib"
+repository-code: "https://github.com/jfgiraldoa/asrtm-dg"
 # TODO: doi, date-released
