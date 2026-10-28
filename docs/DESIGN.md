@@ -42,7 +42,19 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   inputs/outputs, final snapshot): Engesgaard uniform 40 steps (2623 arrays), seeded variation N=87, dt=658.9 (1648),
   exchange Pe=100 100 cells 900 steps (161399), Pe=1e4 1000 cells 900 steps (162522), seeded variation 70 cells
   dt=0.4997 300 steps (51215): 0 differences.
-- Extending to other cases (MoMaS, Case 4) means new hooks builders (and settings types if
+- MoMaS Easy 2D family (`coupling_momas`): entry point `run_reactive_transport_momas(settings, engine, backend="adaptdg")`.
+  Unlike the other families the loop builds the chemistry engine for its own chemistry grid, so `ChemistryHooksMomas` carries
+  `spec`, an `open_chemistry(materials, representative_volume_l, *, concentration_scale, zero_tolerance, anchor_mode)`
+  factory and `inlet_mobile(*, concentration_scale)`; `chemistry_hooks_momas_from_engine(model)` (`EasyModel` or spec.json path)
+  reproduces `adap.py`/`coupled.py`: `FastAnchorMomasPhreeqcRM` (new `engines/momas_fast`, verbatim `chemistry_fast.py`, site
+  re-anchoring with one END) per run and a `MomasEasyPhreeqcRM` inlet reservoir (injection/leaching totals) closed after reading
+  its mobile snapshot. `RunSettingsMomas` (`kc, regime, dt, end_time, save_times, chem_volume_l, label, adaptivity, uniform,
+  checkpoint_*`): `adaptivity=AdaptivitySettingsMomas(...)` -> ADAP run (`adaptdg.loop_momas.run`), `None` -> uniform DG1 run
+  (`UniformSettingsMomas`, `coupled_momas.run_coupled` with the Darcy mesh and square groups of `run_momas2d.py`).
+  `RunResult.raw` is the source dict `{geometry, saved, stats}`. Backends implement `run_momas` (`TransportBackendMomas`).
+  Equality: bitwise, see adaptdg DESIGN.md piece 8 (5 cases, 0 differences). MoMaS is compared with published maps only; no
+  PHAST/MIN3P data or comparison code is included.
+- Extending to other cases (Case 4) means new hooks builders (and settings types if
   the loop signature differs) behind the same protocol.
 
 ## Key interface rule: water volume, not porosity

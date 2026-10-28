@@ -6,6 +6,10 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- MoMaS Easy 2D glue (`coupling_momas`): `RunSettingsMomas`, `AdaptivitySettingsMomas`, `UniformSettingsMomas`, `ChemistryHooksMomas`,
+  `chemistry_hooks_momas_from_engine`, `TransportBackendMomas` and `run_reactive_transport_momas(settings, engine, backend="adaptdg")`
+  (ADAP and uniform DG1 runs); the adaptdg backend gains `run_momas`; `engines.momas_fast.FastAnchorMomasPhreeqcRM` (copied from
+  `methods/momas2d/chemistry_fast.py`). Bitwise equal to the source `adap.py` / `coupled.py` drivers. Other APIs unchanged.
 - 1D glue (`coupling_1d`): `RunSettings1D`, `AdaptivitySettings1D` (mirror of `adaptdg.loop_1d.Adap1DSettings`,
   `.uniform(cells)` for adaptivity off), `ChemistryHooks1D`, `chemistry_hooks_1d_from_engine` (Engesgaard, cation
   exchange), `TransportBackend1D` and `run_reactive_transport_1d(settings, engine, backend="adaptdg")`; the adaptdg

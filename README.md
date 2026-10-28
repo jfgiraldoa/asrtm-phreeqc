@@ -25,8 +25,8 @@ simulation, and the transport code is an interchangeable **backend**. The glue
 `RunSettings`, and a `TransportBackend` protocol (`run(hooks, settings) -> RunResult`). The
 backend owns its time loop and mesh adaptation and calls the chemistry hooks; another transport
 code plugs in with `register_backend(name, factory)`. The default backend `adaptdg` (separate
-package, optional) reproduces the original drivers bitwise. Two families so far: the 2D
-calcite-dolomite case and the two 1D cases (Engesgaard and cation exchange).
+package, optional) reproduces the original drivers bitwise. Three families so far: the 2D
+calcite-dolomite case, the two 1D cases (Engesgaard and cation exchange) and MoMaS Easy 2D.
 
 ## Dependency rule
 
@@ -88,6 +88,20 @@ settings = RunSettings1D(lower=0.0, upper=0.5, chemistry_cells=100, time_step=53
                          diffusion=6.28125e-8, velocity=9.380863039399625e-6,
                          adaptivity=AdaptivitySettings1D.uniform(100))
 result = run_reactive_transport_1d(settings, engine)
+```
+
+### MoMaS Easy 2D (adaptive ADAP and uniform DG1)
+
+Needs `adaptdg` (with `loop_momas`), dolfinx and phreeqcrm. Separate entry point `run_reactive_transport_momas`; the model
+is `examples/momas2d/spec.json` of ASRTM-PHREEQC (the PHREEQC database is generated from it):
+
+```python
+from asrtm_dg import AdaptivitySettingsMomas, RunSettingsMomas, run_reactive_transport_momas
+
+# Short run of the example: chemistry grid 42 x 20 squares, t = 0.1 (adaptive); adaptivity=None runs the uniform DG1 version
+settings = RunSettingsMomas(kc=2, regime="dispersive", dt=0.0125, end_time=0.1, save_times=(0.1,),
+                            adaptivity=AdaptivitySettingsMomas(solves=3))
+result = run_reactive_transport_momas(settings, "spec.json")   # result.raw = {"geometry", "saved", "stats"}
 ```
 
 ## Planned API (sketch)

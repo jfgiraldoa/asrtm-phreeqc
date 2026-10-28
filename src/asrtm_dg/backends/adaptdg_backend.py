@@ -6,8 +6,11 @@ through it dolfinx) is imported when the backend is instantiated.
 
 from __future__ import annotations
 
+import numpy as np
+
 from asrtm_dg.coupling import ChemistryHooks, RunResult, RunSettings, register_backend
 from asrtm_dg.coupling_1d import ChemistryHooks1D, RunSettings1D
+from asrtm_dg.coupling_momas import ChemistryHooksMomas, RunSettingsMomas
 
 _MISSING = (
     "The 'adaptdg' transport backend needs the optional package adaptdg. Install the extra "
@@ -30,6 +33,16 @@ def _import_adaptdg_loop_1d():
     except ImportError as exc:
         raise ImportError(_MISSING) from exc
     return loop_1d
+
+
+def _import_adaptdg_momas():
+    try:
+        import adaptdg.coupled_momas as coupled_momas
+        import adaptdg.flow as flow
+        import adaptdg.loop_momas as loop_momas
+    except ImportError as exc:
+        raise ImportError(_MISSING) from exc
+    return loop_momas, coupled_momas, flow
 
 
 class _Chemistry1DAdapter:
@@ -146,6 +159,52 @@ class AdaptdgBackend:
                 "chemistry_centres": 0.5 * (run.chem_edges[:-1] + run.chem_edges[1:]),
                 "edges": run.last["edges_solved"] if n else None,
             },
+        )
+
+    def run_momas(self, hooks: ChemistryHooksMomas, settings: RunSettingsMomas) -> RunResult:
+        """MoMaS Easy 2D: ADAP (``adaptdg.loop_momas.run``) or uniform DG1 (``coupled_momas.run_coupled``).
+
+        The uniform branch repeats what ``methods/momas2d/run_momas2d.py`` does around ``run_coupled``."""
+
+        loop_momas, coupled_momas, flow_module = _import_adaptdg_momas()
+        a = settings.adaptivity
+        if a is not None:
+            raw = loop_momas.run(
+                settings.kc, settings.regime, settings.dt, settings.end_time, settings.save_times,
+                solves=a.solves, theta=a.theta, eligibility_factor=a.eligibility_factor,
+                epsilon_chem=a.epsilon_chem, tie_tolerance=a.tie_tolerance, vms=a.vms,
+                chem_volume_l=settings.chem_volume_l, label=settings.label, history=a.history,
+                rebuild_every=a.rebuild_every, kb=a.kb, remap=a.remap, marking=a.marking,
+                norm_phi=a.norm_phi, cap_before=a.cap_before, sing_radius=a.sing_radius,
+                sing_min_size=a.sing_min_size, checkpoint_dir=settings.checkpoint_dir,
+                checkpoint_every=settings.checkpoint_every, chemistry=hooks,
+            )
+        else:
+            u = settings.uniform
+            flow = flow_module.solve_momas_darcy(settings.kc)
+            domain = flow.q.function_space.mesh
+            materials = np.where(flow.info["material_tags"] == 1, "B", "A")
+            h = 0.1 / settings.kc
+            groups = (
+                coupled_momas.square_groups(domain, h, h, 10 * settings.kc)
+                if u.chem == "square" else None
+            )
+            saves = sorted(set(list(settings.save_times) + [settings.end_time]))
+            raw = coupled_momas.run_coupled(
+                domain, flow.facet_tags, (flow_module.INLET1, flow_module.INLET2), flow.q, materials,
+                regime=settings.regime, dt=settings.dt, end_time=settings.end_time, groups=groups,
+                save_times=saves, label=settings.label, penalty=u.penalty,
+                chem_volume_l=settings.chem_volume_l, anchor_mode=u.anchor_mode,
+                checkpoint_dir=settings.checkpoint_dir, checkpoint_every=settings.checkpoint_every,
+                history=u.history, concentration_scale=u.concentration_scale,
+                zero_tolerance=u.zero_tolerance, chemistry=hooks,
+            )
+        return RunResult(
+            backend=self.name,
+            raw=raw,
+            n_steps=int(raw["stats"]["steps"]),
+            final_time=float(settings.end_time),
+            extra=dict(raw),
         )
 
 

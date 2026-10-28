@@ -33,6 +33,15 @@ from asrtm_dg.coupling_1d import (
     chemistry_hooks_1d_from_engine,
     run_reactive_transport_1d,
 )
+from asrtm_dg.coupling_momas import (
+    AdaptivitySettingsMomas,
+    ChemistryHooksMomas,
+    RunSettingsMomas,
+    TransportBackendMomas,
+    UniformSettingsMomas,
+    chemistry_hooks_momas_from_engine,
+    run_reactive_transport_momas,
+)
 from asrtm_dg.mask import activity_mask
 from asrtm_dg.geometry import (
     MINERAL_MOLAR_VOLUMES_M3_MOL,
@@ -56,6 +65,13 @@ from asrtm_dg.units import (
 __version__ = "0.0.1"
 
 __all__ = [
+    "AdaptivitySettingsMomas",
+    "ChemistryHooksMomas",
+    "RunSettingsMomas",
+    "TransportBackendMomas",
+    "UniformSettingsMomas",
+    "chemistry_hooks_momas_from_engine",
+    "run_reactive_transport_momas",
     "AdaptivitySettings1D",
     "ChemistryHooks1D",
     "RunSettings1D",
