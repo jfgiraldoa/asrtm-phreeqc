@@ -1,10 +1,32 @@
-"""PhreeqcRM wrapper. PhreeqcRM is imported lazily inside methods."""
+"""PhreeqcRM engines (public entry). PhreeqcRM is imported lazily inside methods.
+
+The concrete engines live in `asrtm_dg.engines.*` (copied from ASRTM-PHREEQC) and are
+re-exported here. `ReactorPool` remains the skeleton stub of the future unified interface.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 
+from asrtm_dg.engines.case4 import Case4Chemistry
+from asrtm_dg.engines.engesgaard import EngesgaardPhreeqcRM
+from asrtm_dg.engines.equilibrium_2d import EquilibriumCalciteDolomite2DPhreeqcRM
+from asrtm_dg.engines.exchange import CationExchangePhreeqcRM
+from asrtm_dg.engines.momas import MomasEasyPhreeqcRM
+from asrtm_dg.engines.momas_model import EasyModel
+from asrtm_dg.native_output import call_quietly_unless_failed
 from asrtm_dg.state import ReactionResult
+
+__all__ = [
+    "Case4Chemistry",
+    "CationExchangePhreeqcRM",
+    "EasyModel",
+    "EngesgaardPhreeqcRM",
+    "EquilibriumCalciteDolomite2DPhreeqcRM",
+    "MomasEasyPhreeqcRM",
+    "ReactorPool",
+    "call_quietly_unless_failed",
+]
 
 
 class ReactorPool:

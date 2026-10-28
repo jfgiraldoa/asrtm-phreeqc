@@ -14,8 +14,13 @@ the engine. Extensive quantities (moles) are preferred at the interface;
 concentrations (mol/kgw) are converted with an explicit water volume.
 
 ## Modules
-- `engine.ReactorPool`: PhreeqcRM wrapper, COPY/MIX modes,
-  `react(conc, water_volume, dt, mask=None) -> ReactionResult`.
+- `engine`: public entry. Re-exports the copied engines (below) and keeps the skeleton stub
+  `ReactorPool` (COPY/MIX, `react(conc, water_volume, dt, mask=None) -> ReactionResult`),
+  still unimplemented: the unified water-volume interface is a later step.
+- `engines/`: verbatim copies of the PhreeqcRM wrappers: `engesgaard` (EngesgaardPhreeqcRM),
+  `exchange` (CationExchangePhreeqcRM), `equilibrium_2d` (EquilibriumCalciteDolomite2DPhreeqcRM),
+  `momas` + `momas_model` (MomasEasyPhreeqcRM, EasyModel), `case4` (Case4Chemistry).
+- `native_output`: `call_quietly_unless_failed`.
 - `state`: snapshot dataclasses copied from the source (`ChemistrySnapshot`,
   `ExchangeChemistrySnapshot`, `EquilibriumChemistry2DSnapshot`, `EasySnapshot`)
   plus the skeleton `ReactionResult` (state + reaction increment).
@@ -26,12 +31,31 @@ concentrations (mol/kgw) are converted with an explicit water volume.
   removed (not expressible as exact wrappers of the copied code).
 - `transfer`: conservative cell averaging between transport and chemistry
   cells from arrays only (cell volumes, mapping); no dolfinx.
-- `mask`: which cells need chemistry.
+- `mask`: which cells need chemistry. Still the skeleton stub: the source engines contain no
+  activity-mask function (every cell is always reacted), so nothing was invented.
 
 ## Extraction plan from `phreeqnics`
 Piece 3 (units + state + geometry) copied verbatim from asrtm-phreeqc-public @ a152b91;
 numerics and field names unchanged, no unit harmonisation (canonical convention
 undecided: mol/L water vs mol/kgw vs bulk mol/m3 coexist as in the source).
+
+Piece 4 (chemistry engines) copied from asrtm-phreeqc-public @ a152b91 (`git rev-parse --short HEAD`):
+chemistry.py, exchange_chemistry.py, equilibrium_chemistry_2d.py, momas/chemistry.py,
+momas/model.py, porosity/case4.py, native_output.py. Numerics, class and method names unchanged.
+Deviations from a pure copy:
+- Imports: `asrtm_phreeqc.porosity(.geometry)` -> `asrtm_dg.geometry`; `native_output` -> `asrtm_dg.native_output`.
+- Snapshot dataclasses and the two mineral-unit functions removed from the engine modules and
+  imported from `asrtm_dg.state` / `asrtm_dg.units` (verified byte-for-byte identical by AST source
+  comparison). Engine modules still re-export the unit functions. `POROSITY_2D` in
+  `equilibrium_2d` is now imported from `asrtm_dg.units` (same value, 0.3).
+- `case4.run_case4` omitted (it imported the unextracted `.coupling` driver).
+- Unused `dataclass` imports dropped by ruff. phreeqcrm was already imported lazily everywhere.
+- `case4` still reads `ASRTM_CASE4_DATA` at import time; no benchmark data or database is bundled.
+  Engines take the PHREEQC database path from the caller.
+Units issues observed (not changed): Engesgaard/exchange/2D engines take concentrations in mol/L
+and use a fixed porosity argument at construction (no per-call water volume); minerals mol/kgw
+(Engesgaard) vs mol/reactor (2D, Case 4); Case 4 `react` takes per-call porosity; MoMaS takes
+dimensionless benchmark totals with `concentration_scale`.
 
 ### Case-specific, to be generalised later
 - `ChemistrySnapshot`: `calcite`, `dolomite`, `carbonate`, `saturation_index_calcite`, `saturation_index_dolomite` (Engesgaard).
@@ -42,9 +66,7 @@ undecided: mol/L water vs mol/kgw vs bulk mol/m3 coexist as in the source).
 - `units.POROSITY_2D = 0.3` hard-coded in `mineral_moles_per_kgw_to_bulk_mol_m3_2d`.
 
 Checklist:
-- [ ] `chemistry.py` -> `engine.py` (PhreeqcRM setup, COPY/MIX, react loop).
-- [ ] `exchange_chemistry.py` -> engine/state (exchange-based problems).
-- [ ] `equilibrium_chemistry_2d.py` -> engine/state (calcite/dolomite equilibrium).
+- [x] Piece 4: `chemistry.py`, `exchange_chemistry.py`, `equilibrium_chemistry_2d.py`, `momas/chemistry.py`, `porosity/case4.py` -> `engines/*` (a152b91).
 - [ ] `transfer.py` -> `transfer.py` (strip dolfinx; arrays + mapping only).
 - [ ] `transfer_2d.py` -> `transfer.py` (same, 2D mapping).
 - [ ] Replace porosity arguments by water volume throughout.

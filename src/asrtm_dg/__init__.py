@@ -3,7 +3,16 @@
 Knows nothing about meshes or dolfinx. PhreeqcRM is imported lazily.
 """
 
-from asrtm_dg.engine import ReactorPool
+from asrtm_dg.engine import (
+    Case4Chemistry,
+    CationExchangePhreeqcRM,
+    EasyModel,
+    EngesgaardPhreeqcRM,
+    EquilibriumCalciteDolomite2DPhreeqcRM,
+    MomasEasyPhreeqcRM,
+    ReactorPool,
+    call_quietly_unless_failed,
+)
 from asrtm_dg.mask import activity_mask
 from asrtm_dg.geometry import (
     MINERAL_MOLAR_VOLUMES_M3_MOL,
@@ -27,6 +36,13 @@ from asrtm_dg.units import (
 __version__ = "0.0.1"
 
 __all__ = [
+    "Case4Chemistry",
+    "CationExchangePhreeqcRM",
+    "EasyModel",
+    "EngesgaardPhreeqcRM",
+    "EquilibriumCalciteDolomite2DPhreeqcRM",
+    "MomasEasyPhreeqcRM",
+    "call_quietly_unless_failed",
     "MINERAL_MOLAR_VOLUMES_M3_MOL",
     "ChemistrySnapshot",
     "EasySnapshot",

@@ -6,7 +6,9 @@ PHREEQC 3) and knows **nothing about meshes or dolfinx**: it receives arrays (co
 water volumes, masks) and returns the reacted state.
 
 > **Status: pre-alpha, interface not stable.** The package is being extracted from
-> working research codes; all modules are stubs until that migration is finished.
+> working research codes; geometry, units, state, native_output and the PhreeqcRM engines are copied from the source;
+> `ReactorPool`, `mask` and `transfer` are still stubs. Engines need `phreeqcrm` and a PHREEQC
+> database path supplied by the caller (not bundled).
 
 ## History
 
