@@ -109,6 +109,27 @@ def test_fake_backend_can_be_plugged_without_touching_asrtm_dg():
     assert seen["hooks"] is hooks
 
 
+def test_history_policy_and_fast_are_passed_to_the_adaptdg_loop():
+    pytest.importorskip("adaptdg")
+    from asrtm_dg.backends.adaptdg_backend import AdaptdgBackend
+
+    backend, seen = AdaptdgBackend(), {}
+    real = backend._loop
+
+    def fake_loop(*args, **kwargs):
+        seen.update(kwargs)
+        return SimpleNamespace(steps=())
+
+    backend._loop = SimpleNamespace(
+        ChemistryCallbacks2D=real.ChemistryCallbacks2D, LoopSettings2D=real.LoopSettings2D,
+        run_adaptive_loop_2d=fake_loop)
+    hooks = chemistry_hooks_from_engine(FakeEngine())
+    backend.run(hooks, _settings())
+    assert seen["history_policy"] == "rebuild" and seen["fast"] is False and seen["f2a_options"] is None
+    backend.run(hooks, _settings(history_policy="f2a", fast=True, f2a_options="options"))
+    assert seen["history_policy"] == "f2a" and seen["fast"] is True and seen["f2a_options"] == "options"
+
+
 def test_unknown_backend_and_bad_factory():
     with pytest.raises(KeyError, match="no-such-backend"):
         get_backend("no-such-backend")

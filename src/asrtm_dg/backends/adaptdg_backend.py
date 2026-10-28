@@ -124,6 +124,9 @@ class AdaptdgBackend:
             reaction_increment_history=settings.reaction_increment_history,
             restart_reaction_history=settings.restart_reaction_history,
             restart_older_reaction_history=settings.restart_older_reaction_history,
+            history_policy=settings.history_policy,
+            f2a_options=settings.f2a_options,
+            fast=settings.fast,
         )
         steps = run.steps
         return RunResult(

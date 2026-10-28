@@ -25,6 +25,16 @@ def test_example_folder_and_runner_entry(name):
     assert "FI_PROVIDER=tcp" in shell and "OMP_NUM_THREADS=1" in shell and "PY=${PY:-python}" in shell
 
 
+def test_front2d_example_uses_f2a_and_fast_by_default_and_offers_switches():
+    folder = ROOT / "examples" / "front2d_calcite_dolomite"
+    runner = (folder / "run.py").read_text()
+    for flag in ("--no-f2a", "--no-fast", "--resume", "--overwrite"):
+        assert f'"{flag}"' in runner
+    assert 'history_policy="rebuild" if a.no_f2a else "f2a"' in runner and "fast=not a.no_fast" in runner
+    shell = (folder / "run.sh").read_text()
+    assert "${RESUME:---overwrite}" in shell and "${EXTRA:-}" in shell
+
+
 @pytest.mark.parametrize("name", ("engesgaard_1d", "cation_exchange_1d", "momas2d"))
 def test_plot_script_present(name):
     assert (ROOT / "examples" / name / "plot.py").is_file()

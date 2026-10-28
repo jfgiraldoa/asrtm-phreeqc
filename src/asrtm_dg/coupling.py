@@ -97,6 +97,12 @@ class RunSettings:
     reaction_increment_history: bool = False
     restart_reaction_history: dict[str, np.ndarray] | None = None
     restart_older_reaction_history: dict[str, np.ndarray] | None = None
+    # DG1 history at mesh rebuilds: "rebuild" (restart from chemistry-grid averages) or "f2a"
+    # (history-preserving rebuild, ``adaptdg.f2a``); ``f2a_options`` is an ``adaptdg.f2a.F2AOptions``
+    # (None: all three changes). ``fast`` selects the cost-only fast path (``adaptdg.fastadap``).
+    history_policy: str = "rebuild"
+    f2a_options: Any = None
+    fast: Any = False
 
 
 @dataclass(frozen=True)

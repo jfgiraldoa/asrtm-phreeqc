@@ -1,11 +1,15 @@
 """2D calcite-dolomite front, ADAP, with asrtm-dg (persistent core/halo mesh, DG1 history with reaction
 increments). Reads config_chem200.toml and writes an HDF5 file with one group ts_<k> per physical step
 (transport mesh and fields, chemistry-grid fields, DG1 reaction history) and a JSON summary.
-Usage: python examples/front2d_calcite_dolomite/run.py [--steps N] [--output-dir DIR]"""
+By default the DG1 history is kept across mesh rebuilds (F2A, history-preserving rebuild) and the fast code
+path is used, as in the paper driver; --no-f2a and --no-fast select the plain paths.
+Usage: python examples/front2d_calcite_dolomite/run.py [--steps N] [--output-dir DIR] [--no-f2a] [--no-fast]
+       [--resume]"""
 import argparse
 import json
 import os
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -70,18 +74,54 @@ def write_step(h5, record, shape):
     h5.flush()
 
 
+def load_checkpoint(path):
+    """Read what a resumed run needs from the HDF5 file of the previous segment: the chemistry inputs of
+    every completed step (replayed), the transport triangles and both DG1 reaction histories of the last."""
+    with h5py.File(path, "r") as h5:
+        done = 0
+        while f"ts_{done}" in h5:
+            done += 1
+        if done == 0:
+            raise SystemExit(f"{path}: no completed step to resume from")
+        replay = [{name: h5[f"ts_{k}/checkpoint/chemistry_input_mol_L/{name}"][()] for name in COMPONENTS}
+                  for k in range(done)]
+        last = h5[f"ts_{done - 1}"]
+        triangles = last["transport/triangles"][()]
+        history = {label: {name: last[f"checkpoint/dg1_reaction_history/{label}/{name}"][()]
+                           for name in COMPONENTS} for label in ("current", "older")}
+    return done, replay, triangles, history["current"], history["older"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=Path, default=HERE / "config_chem200.toml")
     ap.add_argument("--steps", type=int, default=4, help="time steps to run (of the configured total)")
     ap.add_argument("--output-dir", type=Path, default=HERE.parents[1] / "out" / "front2d_calcite_dolomite")
+    ap.add_argument("--no-f2a", action="store_true", help="rebuild the DG1 history from chemistry-grid averages")
+    ap.add_argument("--no-fast", action="store_true", help="plain code path (round-off differences only)")
+    ap.add_argument("--resume", action="store_true", help="continue the HDF5 file of the output directory")
+    ap.add_argument("--overwrite", action="store_true", help="start a new file (default)")
     a = ap.parse_args()
+    if a.resume and a.overwrite:
+        ap.error("--resume and --overwrite are exclusive")
     cfg = tomllib.loads(a.config.read_text())
     nx, ny = cfg["chemistry"]["cells"]
     ad, tr = cfg["adaptivity"], cfg["transport"]
     database = (a.config.resolve().parent / cfg["chemistry"]["database"]).resolve()
     engine = EquilibriumCalciteDolomite2DPhreeqcRM(
         shape=(ny, nx), database=database, threads=cfg["chemistry"].get("threads", 1))
+    name = f"calcite_dolomite_2d_steps{cfg['time']['steps']}_ref{SOLVES}"
+    a.output_dir.mkdir(parents=True, exist_ok=True)
+    path = a.output_dir / f"{name}.h5"
+    restart = {}
+    start = 0
+    if a.resume:
+        start, replay, triangles, current, older = load_checkpoint(path)
+        if start >= a.steps:
+            raise SystemExit(f"{start} steps are already complete; nothing to resume (--steps {a.steps})")
+        restart = dict(start_step=start, chemistry_replay_inputs=replay, restart_transport_triangles=triangles,
+                       restart_reaction_history=current, restart_older_reaction_history=older)
+    started = time.perf_counter()
     settings = RunSettings(
         lower=tuple(cfg["mesh"]["lower"]), upper=tuple(cfg["mesh"]["upper"]), chemistry_cells=(nx, ny),
         time_step=cfg["time"]["step"], steps=cfg["time"]["steps"], diffusion=tr["diffusion"],
@@ -97,14 +137,16 @@ def main():
             core_corridor_width_in_chemistry_cells=1.5, core_target_size_in_chemistry_cells=1.25,
             mesh_rebuild_interval=REBUILD_INTERVAL, reused_mesh_maximum_solves=1),
         reaction_increment_history=True,
+        history_policy="rebuild" if a.no_f2a else "f2a", fast=not a.no_fast, **restart,
         step_callback=lambda record: write_step(h5, record, (ny, nx)),
         progress=lambda record: print(
             f"step {record.step + 1}/{a.steps}: {record.triangles.shape[0]} triangles, "
-            f"{record.refinement_solves} transport solves", flush=True))
-    a.output_dir.mkdir(parents=True, exist_ok=True)
-    name = f"calcite_dolomite_2d_steps{cfg['time']['steps']}_ref{SOLVES}"
-    with h5py.File(a.output_dir / f"{name}.h5", "w") as h5:
+            f"{record.refinement_solves} transport solves, {time.perf_counter() - started:.0f} s", flush=True))
+    with h5py.File(path, "a" if a.resume else "w") as h5:
         result = run_reactive_transport(settings, engine)
+        for key in ("chemistry_x_edges", "chemistry_y_edges"):
+            if key in h5:
+                del h5[key]
         h5.create_dataset("chemistry_x_edges", data=result.raw.chemistry_x_edges)
         h5.create_dataset("chemistry_y_edges", data=result.raw.chemistry_y_edges)
         completed = sum(key.startswith("ts_") for key in h5)

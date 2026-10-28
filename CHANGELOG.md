@@ -6,6 +6,15 @@ versioning: Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- 2D front example and glue: `RunSettings` gains `history_policy` (`"rebuild"` or `"f2a"`), `f2a_options` and `fast`, passed
+  to `adaptdg.loop.run_adaptive_loop_2d`; defaults unchanged. `examples/front2d_calcite_dolomite` now uses the F2A
+  history policy and the fast path, as the `run.sh` of the paper driver (`--no-f2a`, `--no-fast` and `--resume` switches;
+  `RESUME=--resume`, `EXTRA=...` in `run.sh`). Fixes the previous example, which ran without F2A: its mesh differed from
+  the script from the first rebuild at step 9 (3754 against 4429 triangles). Verified at chemistry grid 200, 160 steps
+  (7042 datasets, identical triangulations): bitwise equal to the script for F2A with and without `--fast` and for
+  `--no-f2a` with and without `--fast`; a resumed run is bitwise equal to the script resumed alike and differs from an
+  uninterrupted run by round-off (about 1e-11 in concentrations, 3e-10 in minerals, after 8 further steps). Needs the
+  adaptdg commit that adds F2A and the fast path.
 - CI: `e2e` job (conda: fenics-dolfinx 0.11, phreeqcrm; `adaptdg` from GitHub) that runs the full test suite, so the 2D, 1D and MoMaS
   end-to-end tests run, and smoke-runs the Engesgaard and cation-exchange examples; the Case 4 end-to-end tests stay skipped
   (benchmark inputs not redistributed).
@@ -16,7 +25,7 @@ versioning: Semantic Versioning.
   (1D cation-exchange column at Pe = 1e4, adaptive); bundled USGS `data/database/phreeqc.dat` (public domain);
   `environment.yml`; `tests/test_examples.py`. Output files and array layouts follow the ASRTM-PHREEQC example
   scripts. Results equal those scripts bitwise for Engesgaard, cation exchange, `run_from_json.py`, Case 4 and MoMaS;
-  the 2D front equals the script without its `--fast` option (the fast path agrees to 4e-14 relative, with identical meshes).
+  the 2D front equals the script run with `--no-f2a` and without `--fast` (see the 2D entry below for F2A and the fast path).
 - README rewritten in the structure of the ASRTM-PHREEQC repository; the glue documentation moved to `docs/USAGE.md`.
 - `CITATION.cff` in the reference style; `.gitignore` gains `out/` and `data/external/`.
 - Case 4 (porosity change, Xie B2) glue (`coupling_case4`): `RunSettingsCase4` (options and defaults of `run_case4_dg.py`),
