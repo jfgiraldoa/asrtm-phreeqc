@@ -7,6 +7,7 @@ versioning: Semantic Versioning.
 
 ### Changed
 - Imports follow the new `adaptdg` subpackages (`adaptdg.loops`, `adaptdg.momas`); needs `adaptdg` 0.1.0 or later.
+- `adaptdg` is installed at the tag `v0.1.1` (`environment.yml`, CI, README, docs), not at the latest `main`; move the tag on purpose when a new `adaptdg` release is adopted.
 
 ### Added
 - 2D front example and glue: `RunSettings` gains `history_policy` (`"rebuild"` or `"f2a"`), `f2a_options` and `fast`, passed

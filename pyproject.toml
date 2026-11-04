@@ -19,7 +19,7 @@ phreeqc = []
 # The default transport backend needs the separate `adaptdg` package (plus dolfinx from
 # conda-forge). A direct URL dependency cannot go on PyPI, so this extra is empty and only
 # documents the requirement; until adaptdg is published install it with
-#   pip install "git+https://github.com/jfgiraldoa/adaptdg.git"
+#   pip install "git+https://github.com/jfgiraldoa/adaptdg.git@v0.1.1"
 adaptdg = []
 # Dependencies of the plot scripts in examples/ (h5py and matplotlib also come from conda-forge).
 examples = ["h5py", "matplotlib"]

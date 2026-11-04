@@ -36,7 +36,7 @@ conda activate asrtm-phreeqc
 pip install -e .
 ```
 
-If `adaptdg` is not already in the environment: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git"`.
+If `adaptdg` is not already in the environment: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git@v0.1.1"`.
 On macOS set `FI_PROVIDER=tcp` and single-thread BLAS (the example scripts do it). Quick tests: `python -m pytest -q`.
 
 ## Run an example

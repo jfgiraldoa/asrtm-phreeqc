@@ -56,7 +56,7 @@ jobs:
           python-version: "3.12"
           activate-environment: e2e
       - run: conda install -y fenics-dolfinx=0.11 phreeqcrm pytest h5py matplotlib
-      - run: pip install "git+https://github.com/jfgiraldoa/adaptdg.git"
+      - run: pip install "git+https://github.com/jfgiraldoa/adaptdg.git@v0.1.1"
       - run: pip install -e .[dev]
       - run: python -X faulthandler -m pytest -v -rs
       - name: Smoke-run two examples

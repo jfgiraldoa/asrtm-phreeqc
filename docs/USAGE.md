@@ -46,7 +46,7 @@ pip install "git+https://github.com/jfgiraldoa/asrtm-phreeqc.git"
 
 ## Usage: one call, default backend adaptdg
 
-Needs `adaptdg` (until it is published: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git"`),
+Needs `adaptdg` (until it is published: `pip install "git+https://github.com/jfgiraldoa/adaptdg.git@v0.1.1"`),
 dolfinx and phreeqcrm (conda-forge).
 
 ```python

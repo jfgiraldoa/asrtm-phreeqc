@@ -15,7 +15,7 @@ from asrtm_dg.coupling_momas import ChemistryHooksMomas, RunSettingsMomas
 
 _MISSING = (
     "The 'adaptdg' transport backend needs the optional package adaptdg. Install the extra "
-    "with: pip install \"git+https://github.com/jfgiraldoa/adaptdg.git\" "
+    "with: pip install \"git+https://github.com/jfgiraldoa/adaptdg.git@v0.1.1\" "
     "(extra 'adaptdg' of asrtm-dg; it also needs dolfinx from conda-forge)."
 )
 
