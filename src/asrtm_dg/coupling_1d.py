@@ -35,7 +35,7 @@ class ChemistryHooks1D:
 
 @dataclass(frozen=True)
 class AdaptivitySettings1D:
-    """Neutral mirror of ``adaptdg.loop_1d.Adap1DSettings`` (same names and defaults)."""
+    """Neutral mirror of ``adaptdg.loops.one_d.Adap1DSettings`` (same names and defaults)."""
 
     theta: float = 0.3
     epsilon_chem: float = 0.1

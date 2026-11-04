@@ -24,7 +24,7 @@ from asrtm_dg.coupling import RunResult, get_backend
 
 @dataclass(frozen=True)
 class ChemistryHooksMomas:
-    """What a MoMaS backend needs from the chemistry (structurally ``adaptdg.loop_momas.ChemistryMomas``).
+    """What a MoMaS backend needs from the chemistry (structurally ``adaptdg.momas.loop.ChemistryMomas``).
 
     ``spec``: the benchmark spec dict (``EasyModel.spec``). ``open_chemistry(materials,
     representative_volume_l, *, concentration_scale, zero_tolerance, anchor_mode)`` returns a context manager
@@ -39,7 +39,7 @@ class ChemistryHooksMomas:
 
 @dataclass(frozen=True)
 class AdaptivitySettingsMomas:
-    """Options of the ADAP run (mirror of the keyword arguments of ``adaptdg.loop_momas.run``, same defaults)."""
+    """Options of the ADAP run (mirror of the keyword arguments of ``adaptdg.momas.loop.run``, same defaults)."""
 
     solves: int = 3
     theta: float = 0.5

@@ -22,7 +22,7 @@ _MISSING = (
 
 def _import_adaptdg_loop():
     try:
-        import adaptdg.loop as loop
+        import adaptdg.loops.two_d as loop
     except ImportError as exc:
         raise ImportError(_MISSING) from exc
     return loop
@@ -30,7 +30,7 @@ def _import_adaptdg_loop():
 
 def _import_adaptdg_loop_1d():
     try:
-        import adaptdg.loop_1d as loop_1d
+        import adaptdg.loops.one_d as loop_1d
     except ImportError as exc:
         raise ImportError(_MISSING) from exc
     return loop_1d
@@ -38,9 +38,9 @@ def _import_adaptdg_loop_1d():
 
 def _import_adaptdg_momas():
     try:
-        import adaptdg.coupled_momas as coupled_momas
+        import adaptdg.momas.coupled as coupled_momas
         import adaptdg.flow as flow
-        import adaptdg.loop_momas as loop_momas
+        import adaptdg.momas.loop as loop_momas
     except ImportError as exc:
         raise ImportError(_MISSING) from exc
     return loop_momas, coupled_momas, flow
@@ -55,7 +55,7 @@ def _import_adaptdg_case4():
 
 
 class _Chemistry1DAdapter:
-    """The duck-typed chemistry object of ``adaptdg.loop_1d.Chemistry1D`` over neutral hooks.
+    """The duck-typed chemistry object of ``adaptdg.loops.one_d.Chemistry1D`` over neutral hooks.
 
     Records the object returned by the last ``react`` (what the source drivers do by patching
     ``chemistry.react``)."""
@@ -137,7 +137,7 @@ class AdaptdgBackend:
         )
 
     def run_1d(self, hooks: ChemistryHooks1D, settings: RunSettings1D) -> RunResult:
-        """Run ``adaptdg.loop_1d.Adap1DRun`` (1D family; needs no dolfinx)."""
+        """Run ``adaptdg.loops.one_d.Adap1DRun`` (1D family; needs no dolfinx)."""
 
         loop_1d = _import_adaptdg_loop_1d()
         a = settings.adaptivity
@@ -174,7 +174,7 @@ class AdaptdgBackend:
         )
 
     def run_momas(self, hooks: ChemistryHooksMomas, settings: RunSettingsMomas) -> RunResult:
-        """MoMaS Easy 2D: ADAP (``adaptdg.loop_momas.run``) or uniform DG1 (``coupled_momas.run_coupled``).
+        """MoMaS Easy 2D: ADAP (``adaptdg.momas.loop.run``) or uniform DG1 (``coupled_momas.run_coupled``).
 
         The uniform branch repeats what ``methods/momas2d/run_momas2d.py`` does around ``run_coupled``."""
 

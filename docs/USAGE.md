@@ -61,7 +61,7 @@ result = run_reactive_transport(settings, engine, backend="adaptdg")  # result.r
 With a persistent transport policy and `reaction_increment_history=True`, `RunSettings(history_policy="f2a", fast=True)`
 keeps the DG1 transport history across mesh rebuilds and in-step refinements (history-preserving rebuild, F2A) and uses
 the fast code path, as the paper driver does (see `examples/front2d_calcite_dolomite`). The defaults (`"rebuild"`,
-`fast=False`) are the plain loop; `f2a_options` takes an `adaptdg.f2a.F2AOptions`.
+`fast=False`) are the plain loop; `f2a_options` takes an `adaptdg.transfer.f2a.F2AOptions`.
 
 ### 1D family (Engesgaard, cation exchange)
 

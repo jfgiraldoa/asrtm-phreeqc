@@ -143,7 +143,7 @@ def test_adaptdg_is_registered_but_lazy():
 
 def test_missing_adaptdg_gives_clear_error():
     code = (
-        "import sys; sys.modules['adaptdg'] = None; sys.modules['adaptdg.loop'] = None\n"
+        "import sys; sys.modules['adaptdg'] = None; sys.modules['adaptdg.loops.two_d'] = None\n"
         "import asrtm_dg\n"
         "try:\n    asrtm_dg.get_backend('adaptdg')\n"
         "except ImportError as e:\n    assert 'adaptdg' in str(e) and 'extra' in str(e)\n"
@@ -174,7 +174,7 @@ def test_end_to_end_adaptdg_backend_matches_direct_loop():
     database = os.environ.get("ASRTM_PHREEQC_DATABASE")
     if not database:
         pytest.skip("ASRTM_PHREEQC_DATABASE not set")
-    from adaptdg.loop import ChemistryCallbacks2D, LoopSettings2D, run_adaptive_loop_2d
+    from adaptdg.loops.two_d import ChemistryCallbacks2D, LoopSettings2D, run_adaptive_loop_2d
 
     shape = (12, 12)
 

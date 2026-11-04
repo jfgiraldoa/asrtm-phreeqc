@@ -61,11 +61,11 @@ class AdaptivitySettings:
 
 @dataclass(frozen=True)
 class RunSettings:
-    """Neutral run description (mirror of ``adaptdg.loop.LoopSettings2D`` plus run options).
+    """Neutral run description (mirror of ``adaptdg.loops.two_d.LoopSettings2D`` plus run options).
 
     ``steps`` is the configured number of physical steps; ``steps_to_run`` (None: all) runs
     fewer. ``transport_policy`` is backend specific (for adaptdg an
-    ``adaptdg.mesh.ReactiveTransportPolicy2D``; None: restart the mesh at every step).
+    ``adaptdg.loops.mesh_policy.ReactiveTransportPolicy2D``; None: restart the mesh at every step).
     The remaining options mirror the keyword arguments of the adaptdg loop: restart
     (``start_step``, ``chemistry_replay_inputs``, ``restart_*``), snapshots and callbacks.
     """
@@ -98,8 +98,8 @@ class RunSettings:
     restart_reaction_history: dict[str, np.ndarray] | None = None
     restart_older_reaction_history: dict[str, np.ndarray] | None = None
     # DG1 history at mesh rebuilds: "rebuild" (restart from chemistry-grid averages) or "f2a"
-    # (history-preserving rebuild, ``adaptdg.f2a``); ``f2a_options`` is an ``adaptdg.f2a.F2AOptions``
-    # (None: all three changes). ``fast`` selects the cost-only fast path (``adaptdg.fastadap``).
+    # (history-preserving rebuild, ``adaptdg.transfer.f2a``); ``f2a_options`` is an ``adaptdg.transfer.f2a.F2AOptions``
+    # (None: all three changes). ``fast`` selects the cost-only fast path (``adaptdg.loops.fastadap``).
     history_policy: str = "rebuild"
     f2a_options: Any = None
     fast: Any = False

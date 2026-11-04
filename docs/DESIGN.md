@@ -35,7 +35,7 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   `TRANSPORTED_COMPONENTS` (Engesgaard) or `EXCHANGE_COMPONENTS` (exchange). The Engesgaard uniform case is
   `AdaptivitySettings1D.uniform(N)` (= `initial_cells=N, first_step_solves=1, step_solves=1, coarsen_tol=-1,
   positivity="mixing"`). Backends implement `run_1d(hooks, settings)` (`TransportBackend1D`); the adaptdg one
-  imports `adaptdg.loop_1d` lazily. `RunResult.extra`: `cells`, `last_chemistry`, `chemistry_centres`, `edges`.
+  imports `adaptdg.loops.one_d` lazily. `RunResult.extra`: `cells`, `last_chemistry`, `chemistry_centres`, `edges`.
   Equality (throwaway script outside the repo, fenicsx python): source driver code vs the glue, `np.array_equal` on
   every recorded array (final x, edges, Cl/K/Ca/Na, mean cells, per-step cells, solved meshes, transported,
   transported on the chemistry grid, reacted, every operator solve incl. indicators, every marking, chemistry
@@ -49,7 +49,7 @@ backend="adaptdg")`) runs a full simulation and the transport code is interchang
   reproduces `adap.py`/`coupled.py`: `FastAnchorMomasPhreeqcRM` (new `engines/momas_fast`, verbatim `chemistry_fast.py`, site
   re-anchoring with one END) per run and a `MomasEasyPhreeqcRM` inlet reservoir (injection/leaching totals) closed after reading
   its mobile snapshot. `RunSettingsMomas` (`kc, regime, dt, end_time, save_times, chem_volume_l, label, adaptivity, uniform,
-  checkpoint_*`): `adaptivity=AdaptivitySettingsMomas(...)` -> ADAP run (`adaptdg.loop_momas.run`), `None` -> uniform DG1 run
+  checkpoint_*`): `adaptivity=AdaptivitySettingsMomas(...)` -> ADAP run (`adaptdg.momas.loop.run`), `None` -> uniform DG1 run
   (`UniformSettingsMomas`, `coupled_momas.run_coupled` with the Darcy mesh and square groups of `run_momas2d.py`).
   `RunResult.raw` is the source dict `{geometry, saved, stats}`. Backends implement `run_momas` (`TransportBackendMomas`).
   Equality: bitwise, see adaptdg DESIGN.md piece 8 (5 cases, 0 differences). MoMaS is compared with published maps only; no

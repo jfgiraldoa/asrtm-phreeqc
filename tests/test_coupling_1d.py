@@ -162,7 +162,7 @@ def test_missing_adaptdg_gives_clear_error_in_1d():
 
 
 def test_adaptdg_backend_with_fake_engine():
-    pytest.importorskip("adaptdg.loop_1d")
+    pytest.importorskip("adaptdg.loops.one_d")
     engine = FakeEngine()
     engine.boundary = {n: 1.0 for n in NAMES}
     progress = []
@@ -180,12 +180,12 @@ def test_adaptdg_backend_with_fake_engine():
 
 
 def test_end_to_end_both_engines_match_direct_adaptdg():
-    pytest.importorskip("adaptdg.loop_1d")
+    pytest.importorskip("adaptdg.loops.one_d")
     pytest.importorskip("phreeqcrm")
     database = os.environ.get("ASRTM_PHREEQC_DATABASE")
     if not database:
         pytest.skip("ASRTM_PHREEQC_DATABASE not set")
-    from adaptdg.loop_1d import Adap1DRun, Adap1DSettings
+    from adaptdg.loops.one_d import Adap1DRun, Adap1DSettings
 
     cases = (
         (asrtm_dg.EngesgaardPhreeqcRM, asrtm_dg.engines.engesgaard.TRANSPORTED_COMPONENTS,

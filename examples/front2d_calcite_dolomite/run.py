@@ -19,7 +19,7 @@ for key, value in dict(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", VECLIB_MAX
 sys.dont_write_bytecode = True
 
 import h5py  # noqa: E402
-from adaptdg.mesh import ReactiveTransportPolicy2D  # noqa: E402
+from adaptdg.loops.mesh_policy import ReactiveTransportPolicy2D  # noqa: E402
 from asrtm_dg import (  # noqa: E402
     AdaptivitySettings, EquilibriumCalciteDolomite2DPhreeqcRM, RunSettings,
     mineral_moles_per_kgw_to_bulk_mol_m3_2d, run_reactive_transport)

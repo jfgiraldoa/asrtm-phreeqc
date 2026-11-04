@@ -143,7 +143,7 @@ def test_missing_adaptdg_gives_clear_error_for_momas():
 
 
 def test_end_to_end_momas_uniform_and_adaptive():
-    pytest.importorskip("adaptdg.loop_momas")
+    pytest.importorskip("adaptdg.momas.loop")
     pytest.importorskip("dolfinx")
     pytest.importorskip("phreeqcrm")
     spec = os.environ.get("ASRTM_MOMAS_SPEC")
